@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SATYAM LIFE | Connected System</title>
+
+    <!-- TAILWIND -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FONTS & ICONS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- REACT DEPENDENCIES -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        oled: '#000000',
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        'glass-border': 'rgba(255, 255, 255, 0.1)',
+                        cyan: { glow: '#00e5ff', dim: 'rgba(0, 229, 255, 0.1)' }
+                    },
+                    boxShadow: { 'glow': '0 0 20px rgba(0, 229, 255, 0.15)' },
+                    animation: { 'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite' }
+                }
+            }
+        }
+    </script>
+
+    <!-- PWA MANIFEST (Data URI for Single File Portability) -->
+    <link rel="manifest"
+        href='data:application/manifest+json,{"name":"Satyam Life OS","short_name":"Satyam","start_url":".","display":"standalone","background_color":"#000000","theme_color":"#000000","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/9385/9385215.png","sizes":"512x512","type":"image/png"}]}'>
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        html.light ::-webkit-scrollbar-track {
+            background: #fff;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .mockup-tilt {
+            transform: perspective(1000px) rotateX(10deg) rotateY(-10deg) rotateZ(2deg);
+            transition: transform 0.5s ease;
+        }
+
+        .mockup-tilt:hover {
+            transform: perspective(1000px) rotateX(5deg) rotateY(-5deg) rotateZ(1deg);
+        }
+
+        .view-transition {
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .hidden-view {
+            opacity: 0;
+            pointer-events: none;
+            height: 0;
+            overflow: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: -1;
+        }
+
+        .visible-view {
+            opacity: 1;
+            pointer-events: auto;
+            min-height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* --- NEW ANIMATIONS --- */
+        #mouse-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 229, 255, 0.08) 0%, rgba(0, 0, 0, 0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .hover-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hover-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 30px -10px rgba(0, 229, 255, 0.2);
+            border-color: rgba(0, 229, 255, 0.3);
+        }
+
+        .text-reveal span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: revealText 0.5s cubic-bezier(0.5, 0, 0, 1) forwards;
+        }
+
+        @keyframes revealText {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .parallax-element {
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-white text-gray-900 dark:bg-oled dark:text-gray-100 transition-colors duration-300 font-sans antialiased overflow-x-hidden">
+    <div id="mouse-glow"></div>
+
+    <!-- ================= ERROR MODAL (Native JS) ================= -->
+    <div id="domain-error-modal" class="hidden fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-4">
+        <div
+            class="bg-red-900/20 border border-red-500 rounded-2xl p-6 max-w-lg w-full shadow-2xl shadow-red-900/50 backdrop-blur-xl">
+            <h2 class="text-2xl font-bold text-red-500 mb-4 flex items-center gap-3">
+                <i class="fa-solid fa-triangle-exclamation"></i> Access Blocked by Firebase
+            </h2>
+            <p class="text-gray-300 text-sm mb-4 leading-relaxed">
+                Google Login is failing because this specific website address isn't in your Firebase "Authorized
+                Domains" list.
+            </p>
+            <div class="bg-black/50 p-4 rounded-xl border border-red-500/30 mb-6">
+                <label class="text-[10px] uppercase font-bold text-red-400 block mb-2">You must add this domain to
+                    Firebase:</label>
+                <div class="flex items-center gap-2">
+                    <code id="current-domain-text"
+                        class="flex-1 font-mono text-lg text-white bg-transparent outline-none">loading...</code>
+                    <button onclick="copyDomain()"
+                        class="bg-red-600 hover:bg-red-500 text-white px-3 py-1 rounded text-xs font-bold">COPY</button>
+                </div>
+            </div>
+            <div class="text-xs text-gray-400 mb-6">
+                <strong>How to fix:</strong><br>
+                1. Go to <a href="https://console.firebase.google.com/" target="_blank"
+                    class="underline hover:text-white">Firebase Console</a> > Authentication > Settings.<br>
+                2. Click "Authorized Domains" > "Add Domain".<br>
+                3. Paste the domain above and click Add.<br>
+                4. Refresh this page.
+            </div>
+            <button onclick="document.getElementById('domain-error-modal').classList.add('hidden')"
+                class="w-full py-3 bg-white text-black font-bold rounded-xl hover:bg-gray-200">
+                I Understand
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= LANDING PAGE VIEW ================= -->
+    <div id="landing-view" class="visible-view view-transition">
+
+        <!-- Sticky Navigation -->
+        <nav
+            class="fixed top-0 w-full z-50 backdrop-blur-md bg-white/70 dark:bg-oled/70 border-b border-gray-200 dark:border-white/10 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+                <a href="#"
+                    class="font-display font-bold text-xl tracking-wider uppercase hover:text-cyan-500 transition-colors">
+                    Satyam<span class="text-cyan-500">.</span>Life
+                </a>
+                <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-500 dark:text-gray-400">
+                    <button onclick="openHabitApp()"
+                        class="hover:text-black dark:hover:text-white transition-colors">Habits</button>
+                    <button onclick="openMoodApp()"
+                        class="hover:text-black dark:hover:text-white transition-colors">Mood</button>
+                    <button onclick="openFinanceApp()"
+                        class="hover:text-black dark:hover:text-white transition-colors">Wallet</button>
+                    <button onclick="openJournalApp()"
+                        class="hover:text-black dark:hover:text-white transition-colors">Journal</button>
+                </div>
+                <div class="flex items-center gap-6">
+                    <button onclick="toggleTheme()"
+                        class="text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors">
+                        <i class="fa-solid fa-moon hidden dark:block"></i>
+                        <i class="fa-solid fa-sun block dark:hidden"></i>
+                    </button>
+                    <button onclick="openHabitApp()"
+                        class="hidden sm:block px-6 py-2 bg-black text-white dark:bg-white dark:text-black text-sm font-semibold tracking-wide hover:opacity-90 transition-opacity rounded-sm">
+                        ENTER
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 1. HERO SECTION -->
+        <section id="hero" class="min-h-screen flex items-center pt-20 relative overflow-hidden">
+            <div
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-cyan-500/10 rounded-full blur-[120px] -z-10 dark:block hidden">
+            </div>
+            <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+                <div class="fade-up">
+                    <h1 class="font-display text-5xl md:text-7xl font-bold leading-tight mb-6">
+                        Serenity in <br>
+                        <span
+                            class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Structure.</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-500 dark:text-gray-400 mb-10 max-w-md leading-relaxed">
+                        This is not a toy app. It is a serious personal operating system for the disciplined mind.
+                    </p>
+                    <div class="flex items-center gap-6">
+                        <button onclick="openHabitApp()"
+                            class="px-8 py-4 bg-black text-white dark:bg-white dark:text-black font-semibold tracking-wide hover:shadow-glow transition-all">
+                            INITIATE SYSTEM
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-[600px] w-full flex items-center justify-center fade-up"
+                    style="transition-delay: 0.2s;">
+                    <!-- 3D Mockup Graphic -->
+                    <div
+                        class="mockup-tilt w-full max-w-md bg-gray-50 dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/10 rounded-2xl p-6 shadow-2xl relative z-10">
+                        <div
+                            class="flex justify-between items-center mb-8 border-b border-gray-200 dark:border-white/5 pb-4">
+                            <div class="w-24 h-4 bg-gray-200 dark:bg-white/10 rounded"></div>
+                            <div class="w-8 h-8 rounded-full bg-cyan-500/20"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-8">
+                            <div
+                                class="h-32 bg-white dark:bg-white/5 rounded-xl border border-gray-100 dark:border-white/5 p-4">
+                            </div>
+                            <div
+                                class="h-32 bg-white dark:bg-white/5 rounded-xl border border-gray-100 dark:border-white/5 p-4">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HABITS -->
+        <section id="habits" class="py-32 border-t border-gray-100 dark:border-white/5">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="grid md:grid-cols-12 gap-12 items-center">
+                    <div class="md:col-span-5 fade-up">
+                        <div class="text-cyan-500 font-mono text-sm mb-4">01 // HABITS</div>
+                        <h2 class="font-display text-4xl font-bold mb-6">Consistency over<br>Perfection.</h2>
+                        <button onclick="openHabitApp()"
+                            class="group flex items-center gap-3 px-6 py-3 border border-black dark:border-white/20 rounded hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-cyan-500"></i>
+                            <span class="font-bold tracking-wider text-sm">LAUNCH INTERFACE</span>
+                        </button>
+                    </div>
+                    <div class="md:col-span-7 fade-up" style="transition-delay: 0.2s;">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div
+                                class="p-6 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl cursor-default hover-card backdrop-blur-sm">
+                                <h3 class="font-semibold mb-1">Hydration</h3>
+                                <p class="text-xs text-slate-500">Track daily intake</p>
+                            </div>
+                            <div
+                                class="p-6 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl cursor-default hover-card backdrop-blur-sm">
+                                <h3 class="font-semibold mb-1">Reading</h3>
+                                <p class="text-xs text-slate-500">Mind expansion</p>
+                            </div>
+                            <div
+                                class="p-6 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl cursor-default hover-card backdrop-blur-sm">
+                                <h3 class="font-semibold mb-1">Training</h3>
+                                <p class="text-xs text-slate-500">Physical purity</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MOOD -->
+        <section id="mood" class="py-32 bg-gray-50 dark:bg-[#050505] border-y border-gray-200 dark:border-white/5">
+            <div class="max-w-7xl mx-auto px-6 text-center mb-16 fade-up">
+                <div class="text-cyan-500 font-mono text-sm mb-4">02 // MOOD</div>
+                <h2 class="font-display text-4xl font-bold">Emotional Awareness.</h2>
+                <button onclick="openMoodApp()"
+                    class="group inline-flex items-center gap-3 px-6 py-3 border border-black dark:border-white/20 rounded hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">
+                    <i class="fa-solid fa-brain text-purple-500"></i>
+                    <span class="font-bold tracking-wider text-sm">OPEN MIND INTERFACE</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. MEAL & JOURNAL SPLIT -->
+        <section class="py-0">
+            <div class="grid md:grid-cols-2">
+                <div id="meal"
+                    class="py-24 px-6 md:px-16 border-r border-b border-gray-200 dark:border-white/10 fade-up">
+                    <div class="text-cyan-500 font-mono text-sm mb-4">03 // FINANCE</div>
+                    <h3 class="font-display text-3xl font-bold mb-4">Wallet & Expenses</h3>
+                    <button onclick="openFinanceApp()"
+                        class="group flex items-center gap-3 px-6 py-3 border border-black dark:border-white/20 rounded hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">
+                        <i class="fa-solid fa-wallet text-red-500"></i>
+                        <span class="font-bold tracking-wider text-sm">OPEN WALLET</span>
+                    </button>
+                </div>
+                <div id="journal"
+                    class="py-24 px-6 md:px-16 border-b border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#080808] fade-up">
+                    <div class="text-cyan-500 font-mono text-sm mb-4">04 // JOURNAL</div>
+                    <h3 class="font-display text-3xl font-bold mb-4">The Black Box.</h3>
+                    <button onclick="openJournalApp()"
+                        class="group flex items-center gap-3 px-6 py-3 border border-black dark:border-white/20 rounded hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">
+                        <i class="fa-solid fa-book-open text-amber-500"></i>
+                        <span class="font-bold tracking-wider text-sm">OPEN ARCHIVES</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINAL CTA -->
+        <footer id="cta" class="py-32 relative overflow-hidden">
+            <div class="max-w-2xl mx-auto px-6 text-center relative z-10 fade-up">
+                <button onclick="openHabitApp()"
+                    class="px-10 py-5 bg-black text-white dark:bg-white dark:text-black font-bold tracking-widest text-lg hover:scale-105 transition-transform">
+                    ENTER SATYAM LIFE
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ================= APP VIEW (REACT ROOT) ================= -->
+    <div id="app-view" class="hidden-view">
+        <div id="root"></div>
+        <button onclick="closeApp()"
+            class="fixed bottom-6 left-6 z-[100] text-xs font-mono bg-white/10 hover:bg-white/20 text-white backdrop-blur-md px-4 py-2 rounded-full border border-white/10 transition-all flex items-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i> EXIT SATYAM OS
+        </button>
+    </div>
+
+    <!-- ================= VANILLA JS LOGIC ================= -->
+    <script>
+        // DOM Control & Transitions
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function openHabitApp() { switchApp('habit'); }
+        function openFinanceApp() { switchApp('finance'); }
+        function openMoodApp() { switchApp('mood'); }
+        function openJournalApp() { switchApp('journal'); }
+
+        function switchApp(mode) {
+            document.getElementById('landing-view').classList.remove('visible-view');
+            document.getElementById('landing-view').classList.add('hidden-view');
+
+            document.getElementById('app-view').classList.remove('hidden-view');
+            document.getElementById('app-view').classList.add('visible-view');
+
+            window.dispatchEvent(new CustomEvent('switch-app-mode', { detail: mode }));
+        }
+
+        function closeApp() {
+            document.getElementById('app-view').classList.remove('visible-view');
+            document.getElementById('app-view').classList.add('hidden-view');
+
+            document.getElementById('landing-view').classList.remove('hidden-view');
+            document.getElementById('landing-view').classList.add('visible-view');
+        }
+
+        // Error Modal Logic
+        function showDomainError() {
+            let domain = window.location.hostname;
+            let isFile = window.location.protocol === 'file:';
+
+            if (!domain && isFile) {
+                domain = "localhost"; // Fallback advice for local files
+            }
+
+            const domainText = domain || "unknown-domain";
+            document.getElementById('current-domain-text').innerText = domainText;
+
+            // Add a specific hint for file users if not already there
+            const hintContainer = document.querySelector('#domain-error-modal .text-gray-300');
+            if (isFile && hintContainer) {
+                hintContainer.innerHTML += `<br><br><span class="text-amber-400"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Note:</strong> You are opening this as a file. Google Login requires a real domain. Adding <strong>localhost</strong> to Firebase might help, but using a local server is recommended.</span>`;
+            }
+
+            document.getElementById('domain-error-modal').classList.remove('hidden');
+        }
+
+        function copyDomain() {
+            const text = document.getElementById('current-domain-text').innerText;
+            if (text === "loading...") return;
+
+            // Fallback method using execCommand which often works in iframes where Clipboard API is blocked
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    alert("Domain copied! Now add it to Firebase Console.");
+                } else {
+                    prompt("Copy failed. Please copy this domain manually:", text);
+                }
+            } catch (err) {
+                prompt("Copy failed. Please copy this domain manually:", text);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Init Animations
+        document.addEventListener('DOMContentLoaded', () => {
+            // Intersection Observer
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+            // Mouse Glow & Parallax Logic
+            const glow = document.getElementById('mouse-glow');
+            const tiltElements = document.querySelectorAll('.mockup-tilt');
+
+            document.addEventListener('mousemove', (e) => {
+                // Glow Follow
+                glow.style.left = `${e.clientX}px`;
+                glow.style.top = `${e.clientY}px`;
+
+                // Parallax for Mockup
+                tiltElements.forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    // Subtle tilt calc
+                    const rotateX = (y / rect.height) * -20; // Max 20deg
+                    const rotateY = (x / rect.width) * 20;
+
+                    el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(2deg)`;
+                });
+            });
+
+            // Reveal Text Animation Helper
+            document.querySelectorAll('h1, h2').forEach(el => {
+                // Wrap words in spans if not already done (simple check)
+                if (el.children.length === 0) {
+                    const text = el.innerText;
+                    el.innerHTML = '';
+                    text.split(' ').forEach((word, i) => {
+                        const span = document.createElement('span');
+                        span.innerText = word + ' ';
+                        span.style.animationDelay = `${i * 0.1}s`;
+                        span.classList.add('inline-block'); // For transform to work
+                        el.appendChild(span);
+                    });
+                    el.classList.add('text-reveal');
+                }
+            });
+        });
+    </script>
+
+    <!-- ================= FIREBASE INIT (UPDATED) ================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            onAuthStateChanged,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // --- USER CONFIGURATION START ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAy3ci2IHctWjlxm-c5Qwv7HFlwZSUjRkk",
+            authDomain: "satyam-life-os-c1759.firebaseapp.com",
+            projectId: "satyam-life-os-c1759",
+            storageBucket: "satyam-life-os-c1759.firebasestorage.app",
+            messagingSenderId: "1071196858402",
+            appId: "1:1071196858402:web:490e4c5207314b6c9c027b"
+        };
+        // --- USER CONFIGURATION END ---
+
+
+        let app, auth, db, googleProvider;
+
+        if (!window.isConfigMissing) {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                googleProvider = new GoogleAuthProvider();
+
+                // Initialize anonymous login if not logged in
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) {
+                        signInAnonymously(auth).catch((e) => console.log("Auto-login pending or failed", e));
+                    }
+                });
+            } catch (e) {
+                console.error("Firebase Init Failed:", e);
+            }
+        }
+
+        // Expose functions to React
+        window.firebaseApi = {
+            isConfigured: () => !!auth, // Simplified check
+            // Auth Methods
+            signInAnonymously: () => auth ? signInAnonymously(auth) : Promise.reject("No Auth"),
+            loginWithGoogle: async () => {
+                if (!auth) return;
+                try {
+                    const result = await signInWithPopup(auth, googleProvider);
+                    return result.user;
+                } catch (error) {
+                    if (error.code === 'auth/unauthorized-domain') {
+                        // TRIGGER NATIVE MODAL
+                        showDomainError();
+                    } else {
+                        alert("Login failed: " + error.message);
+                    }
+                    console.error("Login Error:", error);
+                    // Prevent unhandled rejection noise
+                    return null;
+                }
+            },
+            logout: () => auth ? signOut(auth) : Promise.resolve(),
+            onAuthStateChanged: (cb) => auth ? onAuthStateChanged(auth, cb) : () => { },
+            currentUser: () => auth?.currentUser,
+
+            // Database Methods
+            doc: (db, ...p) => doc(db, ...p),
+            setDoc: (r, d, o) => setDoc(r, d, o),
+            onSnapshot: (r, n, e) => onSnapshot(r, n, e),
+            db: db,
+            appId: 'satyam-life-os'
+        };
+
+        // --- GOOGLE DRIVE SERVICE ---
+    </script>
+
+    <!-- ================= REACT APP (BABEL) ================= -->
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        // --- ICONS & THEMES ---
+        const Icons = {
+            Sun: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg>,
+            Moon: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>,
+            CloudRain: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="M8 19v2" /><path d="M12 19v2" /><path d="M16 19v2" /></svg>,
+            Smile: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" x2="9.01" y1="9" y2="9" /><line x1="15" x2="15.01" y1="9" y2="9" /></svg>,
+            Frown: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M16 16s-1.5-2-4-2-4 2-4 2" /><line x1="9" x2="9.01" y1="9" y2="9" /><line x1="15" x2="15.01" y1="9" y2="9" /></svg>,
+            Meh: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="8" x2="16" y1="15" y2="15" /><line x1="9" x2="9.01" y1="9" y2="9" /><line x1="15" x2="15.01" y1="9" y2="9" /></svg>,
+            ThumbsUp: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z" /></svg>,
+            ThumbsDown: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 14V2" /><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z" /></svg>,
+            Dumbbell: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6.5 6.5 11 11" /><path d="m21 21-1-1" /><path d="m3 3 1 1" /><path d="m18 22 4-4" /><path d="m2 6 4-4" /><path d="m3 10 7-7" /><path d="m14 21 7-7" /></svg>,
+            Brain: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /><path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /><path d="M3.477 10.896a4 4 0 0 1 .585-.396" /><path d="M19.938 10.5a4 4 0 0 1 .585.396" /><path d="M6 18a4 4 0 0 1-1.97-3.465" /><path d="M20 14.535A4 4 0 0 1 18 18" /></svg>,
+            BookOpen: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>,
+            Droplets: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.8-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.35c.71-1.11 1.87-2.08 3.47-2.16" /></svg>,
+            Zap: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>,
+            Activity: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>,
+            Trophy: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>,
+            Utensils: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg>,
+            ChevronLeft: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>,
+            ChevronRight: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>,
+            Plus: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>,
+            Trash2: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>,
+            X: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 18 18" /></svg>,
+            Play: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3" /></svg>,
+            Pause: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>,
+            Palette: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></svg>,
+            Calendar: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2" /><line x1="16" x2="16" y1="2" y2="6" /><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" /></svg>,
+            Users: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>,
+            Copy: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>,
+            Eye: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>,
+            Download: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>,
+            Check: ({ size = 14 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>,
+            Minus: ({ size = 14 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>,
+            Wallet: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>,
+            Lock: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>,
+            Unlock: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" /></svg>,
+            Heart: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>,
+            Pen: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>,
+            Cloud: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.5 19c0-3.037-2.463-5.5-5.5-5.5S6.5 15.963 6.5 19" /><path d="M12 13.5V4" /><path d="m15.5 7.5-3.5-3.5-3.5 3.5" /></svg>,
+            User: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>,
+            TrendingUp: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>,
+            Shield: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>,
+            Flame: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg>,
+            Coffee: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1" /><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" /><line x1="6" x2="6" y1="2" y2="4" /><line x1="10" x2="10" y1="2" y2="4" /><line x1="14" x2="14" y1="2" y2="4" /></svg>,
+            Maximize: ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" /></svg>
+        };
+
+        const COLORS = ["text-amber-400", "text-red-400", "text-purple-400", "text-blue-400", "text-cyan-400", "text-emerald-400", "text-pink-400", "text-orange-400"];
+        const BG_COLORS = ["bg-amber-500", "bg-red-500", "bg-purple-500", "bg-blue-500", "bg-cyan-500", "bg-emerald-500", "bg-pink-500", "bg-orange-500"];
+        const HEX_COLORS = ["#fbbf24", "#f87171", "#c084fc", "#60a5fa", "#22d3ee", "#34d399", "#f472b6", "#fb923c"];
+
+
+        const generateDemoData = () => {
+            const habits = [
+                { id: 'h1', name: "Wake Up Early", iconName: "Sun", color: "text-amber-400" },
+                { id: 'h2', name: "Running", iconName: "Dumbbell", color: "text-red-400" },
+                { id: 'h3', name: "Code Review", iconName: "Brain", color: "text-purple-400" },
+                { id: 'h4', name: "Study (4h)", iconName: "BookOpen", color: "text-blue-400" },
+                { id: 'h5', name: "5L Water", iconName: "Droplets", color: "text-cyan-400" },
+            ];
+            return {
+                habitDefinitions: habits,
+                habits: {
+                    h1: Array(31).fill(0), h2: Array(31).fill(0), h3: Array(31).fill(0), h4: Array(31).fill(0), h5: Array(31).fill(0)
+                },
+                timers: { t_study: 0, t_work: 0 },
+                timerDefinitions: [{ id: 't_study', name: 'Study', colorIndex: 3 }, { id: 't_work', name: 'Workout', colorIndex: 7 }],
+                meals: {},
+                finance: [],
+                moods: {},
+                journal: {},
+                friends: []
+            };
+        };
+
+        const Header = ({ stats, friendStats, friendName, currentTheme, setTheme, isCloudSynced, title, onOpenSync, syncKey }) => {
+            const [time, setTime] = useState(new Date());
+            const [showThemes, setShowThemes] = useState(false);
+            const [user, setUser] = useState(window.firebaseApi.currentUser());
+
+            useEffect(() => {
+                const t = setInterval(() => setTime(new Date()), 1000);
+                // Listen to auth changes
+                const unsub = window.firebaseApi.onAuthStateChanged((u) => setUser(u));
+                return () => { clearInterval(t); unsub(); }
+            }, []);
+
+            const handleGoogleLogin = () => {
+                window.firebaseApi.loginWithGoogle();
+            };
+
+            const handleLogout = () => {
+                // Warning: Logging out will switch back to anonymous
+                if (confirm("Log out? You will switch back to an anonymous session.")) {
+                    window.firebaseApi.logout();
+                }
+            };
+
+            return (
+                <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4 relative z-50 animate-in" style={{ animationDelay: '0s' }}>
+                    <div className="flex items-center gap-6">
+                        <div>
+                            <h1 className="text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 tracking-tighter">
+                                {title || "SATYAM · OS"}
+                            </h1>
+                            <div className="flex items-center gap-3">
+                                <p className="text-slate-400 text-sm font-medium">{time.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+
+                                {/* AUTH STATUS INDICATOR */}
+                                {user && !user.isAnonymous ? (
+                                    <button onClick={handleLogout} className="text-[10px] px-2 py-0.5 rounded-full font-bold tracking-wider border transition-all flex items-center gap-1 bg-green-500/10 text-green-400 border-green-500/20 hover:bg-black hover:text-white hover:border-white">
+                                        <Icons.Cloud size={10} /> {user.displayName || "GOOGLE USER"}
+                                    </button>
+                                ) : (
+                                    <button onClick={handleGoogleLogin} className="text-[10px] px-2 py-0.5 rounded-full font-bold tracking-wider border transition-all flex items-center gap-1 bg-slate-800 text-slate-400 border-slate-700 hover:bg-blue-500 hover:text-white">
+                                        <Icons.User size={10} /> SIGN IN TO SYNC
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                    {stats && <div className="flex gap-4 items-center">
+                        {friendStats ? (
+                            <div className="glass px-4 py-2 rounded-xl flex items-center gap-4 animate-in">
+                                <div className="text-right"><div className="text-[10px] text-blue-400 uppercase tracking-widest font-bold">You</div><div className="text-xl font-bold text-white">{stats.dailyScore}%</div></div>
+                                <div className="text-slate-500 font-black text-lg">VS</div>
+                                <div><div className="text-[10px] text-pink-400 uppercase tracking-widest font-bold truncate max-w-[80px]">{friendName || "Friend"}</div><div className="text-xl font-bold text-white">{friendStats.dailyScore}%</div></div>
+                            </div>
+                        ) : (
+                            <div className="glass px-4 py-2 rounded-xl flex items-center gap-3"><div className="bg-amber-500/20 p-2 rounded-lg text-amber-500"><Icons.Trophy size={20} /></div><div><div className="text-xs text-slate-400 uppercase tracking-widest font-bold">Score</div><div className="text-lg font-bold">{stats.dailyScore}%</div></div></div>
+                        )}
+                    </div>}
+                </div >
+            );
+        };
+
+        // --- USER'S DASHBOARD COMPONENTS ---
+        const ConsistencyChart = ({ data, friendData, friendName }) => {
+            const [hoveredData, setHoveredData] = useState(null);
+            const chartRef = useRef(null);
+
+            const getPoints = (d) => {
+                const days = Array.from({ length: 31 }, (_, i) => i);
+                const activeHabits = d.habitDefinitions || [];
+                if (activeHabits.length === 0) return [];
+                return days.map(dayIndex => {
+                    let totalPoints = 0;
+                    activeHabits.forEach(h => {
+                        const status = d.habits[h.id] ? d.habits[h.id][dayIndex] : 0;
+                        if (status === 1) totalPoints += 1;
+                        else if (status === 2) totalPoints += 0.5;
+                    });
+                    const pct = (totalPoints / activeHabits.length) * 100;
+                    return [(dayIndex / 30) * 100, 100 - pct];
+                });
+            };
+
+            const points = useMemo(() => getPoints(data), [data]);
+            const friendPoints = useMemo(() => friendData ? getPoints(friendData) : [], [friendData]);
+
+            const getSmoothPath = (points) => {
+                if (points.length === 0) return "";
+                let d = `M ${points[0][0]},${points[0][1]}`;
+                for (let i = 0; i < points.length - 1; i++) {
+                    const x0 = i > 0 ? points[i - 1][0] : points[i][0] - (points[i + 1][0] - points[i][0]);
+                    const y0 = i > 0 ? points[i - 1][1] : points[i][1] - (points[i + 1][1] - points[i][1]);
+                    const x1 = points[i][0], y1 = points[i][1], x2 = points[i + 1][0], y2 = points[i + 1][1];
+                    const x3 = i !== points.length - 2 ? points[i + 2][0] : x2 + (x2 - x1);
+                    const y3 = i !== points.length - 2 ? points[i + 2][1] : y2 + (y2 - y1);
+                    const cp1x = x1 + (x2 - x0) / 6, cp1y = y1 + (y2 - y0) / 6, cp2x = x2 - (x3 - x1) / 6, cp2y = y2 - (y3 - y1) / 6;
+                    d += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${x2},${y2}`;
+                }
+                return d;
+            };
+
+            const pathD = useMemo(() => getSmoothPath(points), [points]);
+            const friendPathD = useMemo(() => getSmoothPath(friendPoints), [friendPoints]);
+            const areaD = `${pathD} L 100,100 L 0,100 Z`;
+
+            const handleMouseMove = (e) => {
+                const rect = chartRef.current.getBoundingClientRect();
+                const index = Math.min(30, Math.max(0, Math.round(((e.clientX - rect.left) / rect.width) * 30)));
+                const myVal = Math.round(100 - points[index][1]);
+                const friendVal = friendPoints.length ? Math.round(100 - friendPoints[index][1]) : null;
+                setHoveredData({ day: index + 1, value: myVal, friendValue: friendVal, x: (index / 30) * 100 });
+            };
+
+            return (
+                <div className="glass rounded-2xl p-6 mb-8 relative group animate-in" style={{ animationDelay: '0.1s' }}>
+                    <h2 className="text-xl font-bold flex items-center gap-2 mb-6 text-indigo-300"><Icons.Activity size={20} /> Consistency Race</h2>
+                    <div ref={chartRef} className="relative h-48 w-full cursor-crosshair" onMouseMove={handleMouseMove} onMouseLeave={() => setHoveredData(null)}>
+                        {hoveredData && (
+                            <div className="absolute z-20 pointer-events-none bg-slate-900/90 border border-slate-700 text-xs rounded-lg p-2 shadow-xl backdrop-blur-md transform -translate-x-1/2 -translate-y-full transition-all duration-75" style={{ left: `${hoveredData.x}%`, top: `0%` }}>
+                                <div className="font-bold text-slate-200 mb-1">Day {hoveredData.day}</div>
+                                <div className="text-blue-400 font-mono">You: {hoveredData.value}%</div>
+                                {hoveredData.friendValue !== null && <div className="text-pink-400 font-mono">{friendName || "Friend"}: {hoveredData.friendValue}%</div>}
+                            </div>
+                        )}
+                        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full absolute inset-0 overflow-visible pointer-events-none">
+                            <defs>
+                                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3b82f6" stopOpacity="0.4" /><stop offset="100%" stopColor="#3b82f6" stopOpacity="0" /></linearGradient>
+                            </defs>
+                            <path d={areaD} fill="url(#chartGradient)" />
+                            {friendData && <path d={friendPathD} fill="none" stroke="#f472b6" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" strokeDasharray="4" opacity="0.8" />}
+                            <path d={pathD} fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                            {hoveredData && <line x1={hoveredData.x} y1="0" x2={hoveredData.x} y2="100" stroke="#fff" strokeWidth="1" strokeDasharray="2" opacity="0.3" vectorEffect="non-scaling-stroke" />}
+                        </svg>
+                    </div>
+                    {friendData && <div className="flex justify-center gap-4 mt-4 text-xs font-bold"><span className="text-blue-400 flex items-center gap-1"><div className="w-2 h-2 bg-blue-400 rounded-full"></div> YOU</span><span className="text-pink-400 flex items-center gap-1"><div className="w-2 h-2 bg-pink-400 rounded-full"></div> {friendName || "FRIEND"}</span></div>}
+                </div>
+            );
+        };
+
+        const SocialPanel = ({ userId, friendId, setFriendId, friendsList, onAddFriend, onRemoveFriend, authError }) => {
+            const [newId, setNewId] = useState("");
+            const [newName, setNewName] = useState("");
+
+            const copyId = () => {
+                if (authError) { alert("Cloud Sync Offline"); return; }
+                const id = userId;
+                if (!id) { alert("Connecting..."); return; }
+                const textArea = document.createElement("textarea"); textArea.value = id; textArea.style.position = "fixed"; textArea.style.opacity = "0"; document.body.appendChild(textArea); textArea.focus(); textArea.select();
+                try { document.execCommand('copy'); alert("ID Copied: " + id); } catch (err) { prompt("Copy failed. Please copy manually:", id); }
+                document.body.removeChild(textArea);
+            }
+            const handleAdd = () => { if (!newId || !newName) return; onAddFriend({ id: newId, name: newName }); setNewId(""); setNewName(""); }
+            let displayId = "Loading..."; let statusColor = "text-slate-400";
+            if (authError) { displayId = "Offline Mode"; statusColor = "text-red-400"; } else if (userId) { displayId = userId; statusColor = "text-white"; }
+            return (
+                <div className="glass rounded-2xl p-6 mb-8 animate-in" style={{ animationDelay: '0.15s' }}>
+                    <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-xl font-bold flex items-center gap-2 text-purple-300"><Icons.Users size={20} /> Social & Cloud</h2>
+                        <div className="flex items-center gap-2 bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-700">
+                            <span className="text-xs text-slate-400">MY ID:</span><span className={`text-xs font-mono font-bold select-all ${statusColor}`}>{displayId}</span>
+                            <button onClick={copyId} className="hover:text-white text-slate-500"><Icons.Copy size={12} /></button>
+                        </div>
+                    </div>
+                    <div className="flex gap-2 mb-6">
+                        <input className="w-1/3 bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:border-purple-500 outline-none text-white placeholder-slate-600" placeholder="Name (e.g. Rahul)" value={newName} onChange={(e) => setNewName(e.target.value)} />
+                        <input className="flex-1 bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:border-purple-500 outline-none text-white placeholder-slate-600" placeholder="Friend's Cloud ID" value={newId} onChange={(e) => setNewId(e.target.value)} />
+                        <button onClick={handleAdd} className="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors">Add</button>
+                    </div>
+                    <div className="space-y-2 max-h-60 overflow-y-auto scrollbar-hide">
+                        {friendsList.map(f => (
+                            <div key={f.id} onClick={() => setFriendId(f.id)} className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${friendId === f.id ? 'bg-purple-500/20 border-purple-500' : 'bg-slate-800/30 border-slate-700 hover:bg-slate-800/60'}`}>
+                                <div><div className={`text-sm font-bold ${friendId === f.id ? 'text-white' : 'text-slate-300'}`}>{f.name}</div><div className="text-[10px] text-slate-500 font-mono truncate max-w-[200px]">{f.id}</div></div>
+                                <div className="flex items-center gap-3">{friendId === f.id && <span className="text-[10px] bg-purple-500 text-white px-2 py-1 rounded-full font-bold">COMPARING</span>}<button onClick={(e) => { e.stopPropagation(); onRemoveFriend(f.id); }} className="text-slate-500 hover:text-red-400 p-1"><Icons.Trash2 size={14} /></button></div>
+                            </div>
+                        ))}
+                        {friendsList.length === 0 && <div className="text-center text-xs text-slate-500 py-4">No friends added. Add someone or try Demo mode!</div>}
+                        <div onClick={() => setFriendId("DEMO")} className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer border-dashed border-slate-700 hover:border-slate-500 text-slate-400 hover:text-slate-300 transition-all ${friendId === "DEMO" ? 'bg-slate-800' : ''}`}><span className="text-sm font-bold">Try Demo Mode</span>{friendId === "DEMO" && <span className="text-[10px] bg-slate-600 text-white px-2 py-1 rounded-full font-bold">ACTIVE</span>}</div>
+                    </div>
+                </div>
+            )
+        }
+
+        const GamificationPanel = ({ data, insights }) => {
+            // Logic to calculate badges
+            const habits = data.habits || {};
+            const habitDefs = data.habitDefinitions || [];
+            const days = Array.from({ length: 31 }, (_, i) => i);
+            const todayIndex = new Date().getDate() - 1;
+
+            // 1. Calculate Max Streak
+            let maxStreak = 0;
+            habitDefs.forEach(h => {
+                let currentStreak = 0;
+                // Check backwards from today
+                for (let i = todayIndex; i >= 0; i--) {
+                    if (habits[h.id] && habits[h.id][i] === 1) currentStreak++;
+                    else break;
+                }
+                if (currentStreak > maxStreak) maxStreak = currentStreak;
+            });
+
+            // 2. Check "Perfect Day" (All habits done today)
+            const isPerfectDay = habitDefs.length > 0 && habitDefs.every(h => habits[h.id] && habits[h.id][todayIndex] === 1);
+
+            // 3. Total Completions
+            const totalCompletions = habitDefs.reduce((acc, h) => {
+                return acc + (habits[h.id] || []).filter(s => s === 1).length;
+            }, 0);
+
+            const BADGES = [
+                { id: 'b_streak_3', name: 'Momentum', icon: 'Zap', color: 'text-amber-400', bg: 'bg-amber-400/10', border: 'border-amber-400/20', unlocked: maxStreak >= 3, desc: '3 Day Streak' },
+                { id: 'b_streak_7', name: 'Warrior', icon: 'Trophy', color: 'text-purple-400', bg: 'bg-purple-400/10', border: 'border-purple-400/20', unlocked: maxStreak >= 7, desc: '7 Day Streak' },
+                { id: 'b_perfect', name: 'Perfectionist', icon: 'Check', color: 'text-emerald-400', bg: 'bg-emerald-400/10', border: 'border-emerald-400/20', unlocked: isPerfectDay, desc: 'All Habits Done Today' },
+                { id: 'b_master', name: 'Grandmaster', icon: 'Brain', color: 'text-cyan-400', bg: 'bg-cyan-400/10', border: 'border-cyan-400/20', unlocked: totalCompletions >= 50, desc: '50 Total Habits Done' },
+                // Dynamic Intelligence Badges
+                {
+                    id: 'b_stoic',
+                    name: 'Stoic',
+                    icon: 'Shield',
+                    color: 'text-cyan-300',
+                    bg: 'bg-cyan-300/10',
+                    border: 'border-cyan-300/30',
+                    unlocked: insights?.isStoic,
+                    desc: 'Resilient to Mood'
+                },
+                {
+                    id: 'b_resilient',
+                    name: 'Resilient',
+                    icon: 'Moon',
+                    color: 'text-indigo-300',
+                    bg: 'bg-indigo-300/10',
+                    border: 'border-indigo-300/30',
+                    unlocked: insights?.sleepImpact !== undefined && Math.abs(insights.sleepImpact) < 10,
+                    desc: 'Resilient to Sleep'
+                }
+            ];
+
+            return (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 animate-in" style={{ animationDelay: '0.05s' }}>
+                    {BADGES.map(badge => (
+                        <div key={badge.id} className={`glass p-4 rounded-xl border flex flex-col items-center justify-center text-center transition-all ${badge.unlocked ? badge.border + " " + badge.bg : 'border-white/5 opacity-40 grayscale'}`}>
+                            <div className={`mb-2 p-2 rounded-full ${badge.unlocked ? 'bg-white/5' : ''} ${badge.color}`}>
+                                {Icons[badge.icon] ? Icons[badge.icon]({ size: 24 }) : <Icons.Trophy size={24} />}
+                            </div>
+                            <div className={`font-bold text-sm ${badge.unlocked ? 'text-white' : 'text-slate-500'}`}>{badge.name}</div>
+                            <div className="text-[10px] text-slate-400 mt-1">{badge.desc}</div>
+                        </div>
+                    ))}
+                </div>
+            )
+        }
+
+        const CalendarHeatmap = ({ data, friendData, friendName }) => {
+            const date = new Date();
+            const currentMonthName = date.toLocaleString('default', { month: 'long' });
+            const firstDayIndex = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+            const ACCENT_BLUE = '#3b82f6';
+            const ACCENT_PINK = '#f472b6';
+            const calculateDailyScores = (dataSet) => {
+                const days = Array.from({ length: 31 }, (_, i) => i);
+                const activeHabits = dataSet?.habitDefinitions || [];
+                if (activeHabits.length === 0) return days.map(() => 0);
+                return days.map(dayIndex => {
+                    let totalPoints = 0;
+                    activeHabits.forEach(h => {
+                        const status = dataSet.habits[h.id] ? dataSet.habits[h.id][dayIndex] : 0;
+                        if (status === 1) totalPoints += 1;
+                        else if (status === 2) totalPoints += 0.5;
+                    });
+                    return Math.round((totalPoints / activeHabits.length) * 100);
+                });
+            };
+            const myScores = useMemo(() => calculateDailyScores(data), [data]);
+            const friendScores = useMemo(() => friendData ? calculateDailyScores(friendData) : [], [friendData]);
+            const getOpacity = (score) => score === 0 ? 0.05 : score < 40 ? 0.3 : score < 80 ? 0.6 : 1;
+            const getGlow = (score, color) => score >= 80 ? `0 0 10px ${color}` : 'none';
+            const renderGrid = (scores, color, title) => (
+                <div className="flex-1 min-w-[280px]">
+                    <div className="text-xs font-bold mb-2 uppercase tracking-wider" style={{ color: color }}>{title}</div>
+                    <div className="grid grid-cols-7 gap-2 mb-2">
+                        {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <div key={i} className="text-center text-[10px] text-slate-600 font-bold">{d}</div>)}
+                    </div>
+                    <div className="grid grid-cols-7 gap-2">
+                        {Array.from({ length: firstDayIndex }).map((_, i) => <div key={`empty-${i}`} className="aspect-square rounded-lg opacity-0"></div>)}
+                        {scores.map((score, idx) => {
+                            const dayNum = idx + 1; const isToday = dayNum === date.getDate();
+                            return (<div key={dayNum} className="aspect-square rounded-lg flex flex-col items-center justify-center relative group" style={{ backgroundColor: color, opacity: getOpacity(score), boxShadow: getGlow(score, color), border: isToday ? `1px solid ${color}` : 'none' }}><span className={`text-[10px] font-bold ${score > 50 ? 'text-slate-900' : 'text-slate-500'}`}>{dayNum}</span></div>);
+                        })}
+                    </div>
+                </div>
+            );
+            return (
+                <div className="glass rounded-2xl p-6 mb-8 animate-in" style={{ animationDelay: '0.2s' }}>
+                    <div className="flex justify-between items-center mb-6"><h2 className="text-xl font-bold flex items-center gap-2 text-indigo-300"><Icons.Calendar size={20} /> Monthly Intensity</h2><span className="text-xs font-mono text-slate-500 bg-slate-800/50 px-2 py-1 rounded">{currentMonthName.toUpperCase()}</span></div>
+                    <div className="flex flex-col md:flex-row gap-8">{renderGrid(myScores, ACCENT_BLUE, "YOU")}{friendData && renderGrid(friendScores, ACCENT_PINK, friendName || "FRIEND")}</div>
+                </div>
+            );
+        };
+
+        const HabitMatrix = ({ data, setData, isCloudSynced, friendData, friendName, keystone }) => {
+            const [newHabitName, setNewHabitName] = useState("");
+            const [isAdding, setIsAdding] = useState(false);
+            const [viewingFriend, setViewingFriend] = useState(false);
+            const currentData = viewingFriend && friendData ? friendData : data;
+            const habits = currentData.habitDefinitions || [];
+            const days = Array.from({ length: 31 }, (_, i) => i + 1);
+            const toggleHabit = (habitId, day) => {
+                if (viewingFriend) return;
+
+                setData(prev => {
+                    const newData = { ...prev };
+                    const habitsCopy = { ...newData.habits };
+
+                    if (!habitsCopy[habitId]) {
+                        habitsCopy[habitId] = Array(31).fill(0);
+                    } else {
+                        // Deep clone the array to ensure immutability
+                        habitsCopy[habitId] = [...habitsCopy[habitId]];
+                    }
+
+                    const currentStatus = habitsCopy[habitId][day - 1] || 0;
+                    let nextStatus = 0;
+                    if (currentStatus === 0) nextStatus = 1;
+                    else if (currentStatus === 1) nextStatus = 2;
+                    else if (currentStatus === 2) nextStatus = 3;
+                    else if (currentStatus === 3) nextStatus = 0;
+
+                    habitsCopy[habitId][day - 1] = nextStatus;
+                    newData.habits = habitsCopy;
+                    return newData;
+                });
+            };
+            const addHabit = () => {
+                if (!newHabitName.trim()) return;
+                const newId = `h-${Date.now()}`;
+                const newDef = { id: newId, name: newHabitName, iconName: "Zap", color: COLORS[habits.length % COLORS.length] };
+
+                setData(prev => ({
+                    ...prev,
+                    habitDefinitions: [...(prev.habitDefinitions || []), newDef],
+                    habits: { ...prev.habits, [newId]: Array(31).fill(0) }
+                }));
+
+                setNewHabitName("");
+                setIsAdding(false);
+            };
+            const deleteHabit = (id) => {
+                if (viewingFriend) return;
+                if (!confirm("Delete this habit?")) return;
+
+                setData(prev => {
+                    const newDefs = (prev.habitDefinitions || []).filter(h => h.id !== id);
+                    const newHabits = { ...prev.habits };
+                    delete newHabits[id];
+                    return { ...prev, habitDefinitions: newDefs, habits: newHabits };
+                });
+            };
+            const calculateStreak = (habitId) => (currentData.habits[habitId] || []).filter(x => x === 1).length;
+            const getStatusClass = (status) => {
+                if (status === 1) return "bg-emerald-500 border-emerald-500";
+                if (status === 2) return "bg-amber-500 border-amber-500";
+                if (status === 3) return "bg-red-500 border-red-500";
+                return "bg-slate-800/50 border-slate-700/50 hover:border-slate-500";
+            };
+            const getStatusIcon = (status) => {
+                if (status === 1) return <Icons.Check size={12} />;
+                if (status === 2) return <Icons.Minus size={12} />;
+                if (status === 3) return <Icons.X size={12} />;
+                return null;
+            };
+            return (
+                <div className="glass rounded-2xl p-6 mb-8 overflow-hidden animate-in" style={{ animationDelay: '0.3s' }}>
+                    <div className="flex justify-between items-center mb-6">
+                        <div className="flex items-center gap-4">
+                            <h2 className="text-xl font-bold flex items-center gap-2"><Icons.Trophy size={20} /> Habit Matrix</h2>
+                            {friendData && <button onClick={() => setViewingFriend(!viewingFriend)} className={`text-[10px] px-2 py-1 rounded font-bold border transition-colors flex items-center gap-2 ${viewingFriend ? 'bg-pink-500/20 text-pink-400 border-pink-500' : 'bg-slate-800 text-slate-400 border-slate-700'}`}><Icons.Eye size={12} /> {viewingFriend ? `VIEWING ${friendName || "FRIEND"}` : `VIEW ${friendName || "FRIEND"}`}</button>}
+                        </div>
+                        <div className="flex gap-2">
+                            {!viewingFriend && <button onClick={() => setIsAdding(!isAdding)} className="flex items-center gap-1 text-xs bg-slate-800/50 hover:bg-slate-700/50 px-3 py-1.5 rounded-lg border border-slate-700 transition-colors"><Icons.Plus size={14} /> Add Habit</button>}
+                            <span className="text-xs font-mono text-slate-500 bg-slate-800/50 px-2 py-1.5 rounded-lg flex items-center">{isCloudSynced ? "CLOUD SYNC" : "SAVING LOCAL"}</span>
+                        </div>
+                    </div>
+                    {isAdding && !viewingFriend && <div className="mb-4 bg-slate-800/30 p-4 rounded-xl border border-dashed border-slate-600 flex gap-2"><input type="text" value={newHabitName} onChange={(e) => setNewHabitName(e.target.value)} placeholder="Habit name..." className="flex-1 bg-transparent border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 placeholder-slate-600" onKeyDown={(e) => e.key === 'Enter' && addHabit()} /><button onClick={addHabit} className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold">Add</button></div>}
+                    <div className="overflow-x-auto pb-4 scrollbar-hide">
+                        <table className="w-full border-collapse min-w-[1000px]">
+                            <thead>
+                                <tr><th className="text-left p-3 text-sm text-slate-400 font-medium sticky left-0 glass z-10 w-48 shadow-lg backdrop-blur-xl">Habit</th>{days.map(d => <th key={d} className="p-1 text-xs text-slate-500 font-mono w-8 text-center">{d}</th>)}<th className="p-3 text-xs text-slate-400">Total</th></tr>
+                            </thead>
+                            <tbody>
+                                {habits.map(h => {
+                                    const Icon = Icons[h.iconName] || Icons.Zap;
+                                    const isKeystone = keystone?.id === h.id;
+                                    return (
+                                        <tr key={h.id} className={`border-b border-slate-700/30 hover:bg-white/5 transition-all group ${isKeystone ? 'bg-amber-500/5 ring-1 ring-amber-500/20' : ''}`}>
+                                            <td className={`p-3 sticky left-0 glass z-10 shadow-lg flex items-center justify-between gap-2 backdrop-blur-xl ${isKeystone ? 'border-r-2 border-r-amber-500' : ''}`}>
+                                                <div className="flex items-center gap-3">
+                                                    <div className="relative">
+                                                        <span className={`${h.color}`}><Icon size={18} /></span>
+                                                        {isKeystone && <div className="absolute -top-1 -right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse shadow-[0_0_8px_#f59e0b]"></div>}
+                                                    </div>
+                                                    <div className="flex flex-col">
+                                                        <span className="font-medium text-sm">{h.name}</span>
+                                                        {isKeystone && <span className="text-[8px] font-bold text-amber-500 uppercase tracking-tighter">Keystone Habit</span>}
+                                                    </div>
+                                                </div>
+                                                {!viewingFriend && <button onClick={() => deleteHabit(h.id)} className="opacity-0 group-hover:opacity-100 text-slate-600 hover:text-red-400 transition-opacity"><Icons.Trash2 size={14} /></button>}
+                                            </td>
+                                            {days.map(d => {
+                                                const status = currentData.habits[h.id]?.[d - 1] || 0;
+                                                return (<td key={d} className="p-1 text-center"><div onClick={() => toggleHabit(h.id, d)} className={`w-5 h-5 rounded flex items-center justify-center border transition-all cursor-pointer mx-auto ${getStatusClass(status)}`}>{getStatusIcon(status)}</div></td>);
+                                            })}
+                                            <td className={`text-center font-mono font-bold ${viewingFriend ? 'text-pink-400' : 'text-blue-400'}`}>{calculateStreak(h.id)}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div className="flex justify-end gap-4 mt-4 text-[10px] text-slate-400">
+                        <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-emerald-500"></div> Done</div>
+                        <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-amber-500"></div> Partial</div>
+                        <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-red-500"></div> Missed</div>
+                    </div>
+                </div>
+            );
+        };
+
+        const TimerDashboard = ({ data, setData, friendData, friendName }) => {
+            const [activeTimer, setActiveTimer] = useState(null);
+            const [newActivity, setNewActivity] = useState("");
+            const [isAdding, setIsAdding] = useState(false);
+            const [zenMode, setZenMode] = useState(false);
+            const [isPlayingNoise, setIsPlayingNoise] = useState(false);
+            const [manualId, setManualId] = useState(null);
+            const [manualTime, setManualTime] = useState("");
+
+            // POMODORO STATE
+            const [pomodoroType, setPomodoroType] = useState(null); // 'work', 'short', 'long'
+            const [timeLeft, setTimeLeft] = useState(0);
+            const [pomodoroActive, setPomodoroActive] = useState(false);
+
+            const POMODORO_PRESETS = {
+                work: 25 * 60,
+                short: 5 * 60,
+                long: 15 * 60
+            };
+
+            const startPomodoro = (type) => {
+                setPomodoroType(type);
+                setTimeLeft(POMODORO_PRESETS[type]);
+                setPomodoroActive(true);
+
+                // Auto-Zen on Work
+                if (type === 'work') {
+                    setZenMode(true);
+                }
+            };
+
+            const handleAddManualTime = () => {
+                if (!manualId || !manualTime) return;
+                const minutes = parseFloat(manualTime);
+                if (isNaN(minutes)) { alert("Invalid number"); return; }
+
+                const newData = { ...data };
+                if (!newData.timers[manualId]) newData.timers[manualId] = 0;
+                newData.timers[manualId] += (minutes * 60);
+                setData(newData);
+                setManualId(null);
+                setManualTime("");
+            };
+
+            // Web Audio Context definition for white noise
+            const audioCtxRef = useRef(null);
+            const noiseNodeRef = useRef(null);
+
+            useEffect(() => {
+                let interval;
+                if (activeTimer || pomodoroActive) {
+                    interval = setInterval(() => {
+                        // 1. Update active global timer
+                        if (activeTimer) {
+                            setData(prev => {
+                                const currentVal = prev.timers[activeTimer] || 0;
+                                return { ...prev, timers: { ...prev.timers, [activeTimer]: currentVal + 1 } };
+                            });
+                        }
+
+                        // 2. Update Pomodoro Countdown
+                        if (pomodoroActive) {
+                            setTimeLeft(prev => Math.max(0, prev - 1));
+                        }
+                    }, 1000);
+                }
+                return () => clearInterval(interval);
+            }, [activeTimer, pomodoroActive]);
+
+            // HANDLE POMODORO COMPLETION
+            useEffect(() => {
+                if (pomodoroActive && timeLeft === 0) {
+                    setPomodoroActive(false);
+                    try {
+                        const bell = new (window.AudioContext || window.webkitAudioContext)();
+                        const osc = bell.createOscillator();
+                        const gain = bell.createGain();
+                        osc.connect(gain);
+                        gain.connect(bell.destination);
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(880, bell.currentTime);
+                        gain.gain.setValueAtTime(0.1, bell.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, bell.currentTime + 1.5);
+                        osc.start();
+                        osc.stop(bell.currentTime + 1.5);
+                    } catch (e) { }
+                    setTimeout(() => {
+                        alert(`Session Complete: ${pomodoroType ? pomodoroType.toUpperCase() : 'FOCUS'}`);
+                    }, 100);
+                }
+            }, [timeLeft, pomodoroActive, pomodoroType]);
+
+            // White Noise Logic
+            const toggleWhiteNoise = () => {
+                if (isPlayingNoise) {
+                    // Stop
+                    if (audioCtxRef.current) audioCtxRef.current.close();
+                    audioCtxRef.current = null;
+                    setIsPlayingNoise(false);
+                } else {
+                    // Start
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContext) return;
+
+                    const ctx = new AudioContext();
+                    audioCtxRef.current = ctx;
+
+                    const bufferSize = 2 * ctx.sampleRate;
+                    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = Math.random() * 2 - 1;
+                    }
+
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = noiseBuffer;
+                    noise.loop = true;
+
+                    // Filter to make it softer (Pink/Brown noise approximation)
+                    const gainNode = ctx.createGain();
+                    gainNode.gain.value = 0.05; // Low volume
+
+                    noise.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    noise.start();
+                    noiseNodeRef.current = noise;
+                    setIsPlayingNoise(true);
+                }
+            };
+
+            const formatTime = (seconds) => {
+                const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+                return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            };
+            const addActivity = () => {
+                if (!newActivity.trim()) return;
+                const newId = `t-${Date.now()}`;
+                const newDef = { id: newId, name: newActivity, colorIndex: (data.timerDefinitions || []).length % HEX_COLORS.length };
+                const newData = { ...data };
+                if (!newData.timerDefinitions) newData.timerDefinitions = [];
+                newData.timerDefinitions.push(newDef); newData.timers[newId] = 0;
+                setData(newData); setNewActivity(""); setIsAdding(false);
+            };
+            const deleteActivity = (id) => {
+                if (!confirm("Remove this activity?")) return;
+                const newData = { ...data };
+                newData.timerDefinitions = newData.timerDefinitions.filter(t => t.id !== id);
+                delete newData.timers[id]; if (activeTimer === id) setActiveTimer(null);
+                setData(newData);
+            };
+
+            // Zen Mode UI Overlay
+            if (zenMode && (activeTimer || pomodoroActive)) {
+                const activeDef = data.timerDefinitions.find(t => t.id === activeTimer);
+                return (
+                    <div className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center animate-in fade-in">
+                        <button onClick={() => setZenMode(false)} className="absolute top-8 right-8 text-slate-500 hover:text-white flex items-center gap-2"><Icons.X size={24} /> EXIT FOCUS</button>
+
+                        <div className="text-8xl md:text-[10rem] font-mono font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 mb-4 tracking-tighter">
+                            {pomodoroActive ? formatTime(timeLeft) : formatTime(data.timers[activeTimer] || 0)}
+                        </div>
+
+                        {pomodoroActive && (
+                            <div className="mb-8 flex items-center gap-4">
+                                <span className="text-xs font-bold tracking-[0.3em] text-blue-500 uppercase">Pomodoro: {pomodoroType}</span>
+                                <div className="w-48 h-1 bg-slate-900 rounded-full overflow-hidden">
+                                    <div
+                                        className="h-full bg-blue-500 transition-all duration-1000"
+                                        style={{ width: `${(timeLeft / POMODORO_PRESETS[pomodoroType]) * 100}%` }}
+                                    ></div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="text-2xl font-display text-slate-400 uppercase tracking-[0.5em] mb-12">{activeDef?.name || (pomodoroActive ? "POMODORO" : "FOCUS")}</div>
+
+                        <div className="flex gap-6">
+                            <button onClick={toggleWhiteNoise} className={`px-6 py-3 rounded-full border flex items-center gap-3 transition-all ${isPlayingNoise ? 'bg-white text-black border-white' : 'bg-transparent text-slate-500 border-slate-700 hover:border-slate-500'}`}>
+                                <Icons.Zap size={20} /> {isPlayingNoise ? "Noise On" : "White Noise"}
+                            </button>
+                            <button onClick={() => { setActiveTimer(null); setPomodoroActive(false); }} className="px-6 py-3 rounded-full border border-red-900/50 text-red-500 hover:bg-red-900/20 transition-all flex items-center gap-3">
+                                <Icons.Pause size={20} /> Stop
+                            </button>
+                        </div>
+                    </div>
+                )
+            }
+
+            const getChartData = (dataSet) => {
+                if (!dataSet) return { totalTime: 0, segments: [], definitions: [] };
+                const defs = dataSet.timerDefinitions || [];
+                const total = defs.reduce((acc, def) => acc + (dataSet.timers[def.id] || 0), 0) || 1;
+                let cumulativePercent = 0;
+                const segments = defs.map((def) => {
+                    const value = dataSet.timers[def.id] || 0; const percent = value / total;
+                    const startP = cumulativePercent; cumulativePercent += percent;
+                    if (percent === 0) return null;
+                    const startX = Math.cos(2 * Math.PI * startP), startY = Math.sin(2 * Math.PI * startP);
+                    const endX = Math.cos(2 * Math.PI * cumulativePercent), endY = Math.sin(2 * Math.PI * cumulativePercent);
+                    const largeArc = percent > 0.5 ? 1 : 0;
+                    const pathData = percent > 0.999 ? `M 1 0 A 1 1 0 1 1 -1 0 A 1 1 0 1 1 1 0` : `M 0 0 L ${startX} ${startY} A 1 1 0 ${largeArc} 1 ${endX} ${endY} Z`;
+                    return { path: pathData, color: HEX_COLORS[def.colorIndex % HEX_COLORS.length], percent: percent * 100, name: def.name, value: value };
+                }).filter(Boolean);
+                return { totalTime: total === 1 ? 0 : total, segments, definitions: defs };
+            };
+
+            const myChart = getChartData(data);
+            const friendChart = getChartData(friendData);
+
+            const renderDistribution = (chartData, title, titleColor) => (
+                <div className="flex flex-col sm:flex-row items-center gap-6 flex-1 min-w-[280px]">
+                    <div className="relative w-32 h-32 flex-shrink-0">
+                        <svg viewBox="-1 -1 2 2" className="transform -rotate-90 w-full h-full overflow-visible">
+                            <circle cx="0" cy="0" r="1" fill="transparent" stroke="#1e293b" strokeWidth="0.1" />
+                            {chartData.segments.map((seg, i) => <path key={i} d={seg.path} fill={seg.color} stroke="#0f172a" strokeWidth="0.05" />)}
+                            {chartData.segments.length === 0 && <circle cx="0" cy="0" r="1" fill="#1e293b" />}
+                            <circle cx="0" cy="0" r="0.6" fill="#1e293b" fillOpacity="0.9" />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span className="font-bold text-lg text-slate-200">{(chartData.totalTime / 3600).toFixed(1)}h</span><span className={`text-[10px] font-bold uppercase tracking-widest ${titleColor}`}>{title}</span></div>
+                    </div>
+                    <div className="flex-1 w-full space-y-2 max-h-[200px] overflow-y-auto scrollbar-hide pr-2">
+                        {chartData.definitions.map((def) => {
+                            const val = (chartData.segments.find(s => s.name === def.name)?.value || 0); const pct = chartData.totalTime > 0 ? Math.round((val / chartData.totalTime) * 100) : 0;
+                            const color = HEX_COLORS[def.colorIndex % HEX_COLORS.length];
+                            return (<div key={def.id}><div className="flex justify-between text-[10px] mb-1"><span className="font-bold text-slate-300 flex items-center gap-2"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }}></span>{def.name}</span><span className="text-slate-500 font-mono">{pct}%</span></div><div className="h-1 bg-slate-700/50 rounded-full overflow-hidden"><div className="h-full transition-all duration-500" style={{ width: `${pct}%`, backgroundColor: color }}></div></div></div>)
+                        })}
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div className="glass rounded-2xl p-6 animate-in" style={{ animationDelay: '0.4s' }}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-xl font-bold flex items-center gap-2 text-indigo-300">Session Manager</h2>
+                            <button onClick={() => setIsAdding(!isAdding)} className="text-xs bg-slate-800/50 p-2 rounded-lg hover:bg-slate-700/50 transition-colors">{isAdding ? <Icons.X size={16} /> : <Icons.Plus size={16} />}</button>
+                        </div>
+
+                        {/* POMODORO PRESETS */}
+                        <div className="mb-6 grid grid-cols-3 gap-2">
+                            <button
+                                onClick={() => startPomodoro('work')}
+                                className={`py-3 rounded-xl border flex flex-col items-center justify-center transition-all ${pomodoroType === 'work' && pomodoroActive ? 'bg-blue-600 border-blue-400 scale-105' : 'bg-slate-800/50 border-slate-700 hover:border-blue-500/50'}`}
+                            >
+                                <Icons.Flame size={18} className={pomodoroType === 'work' && pomodoroActive ? "text-white" : "text-orange-400"} />
+                                <span className="text-[10px] font-bold mt-1 tracking-widest">FOCUS</span>
+                                <span className="text-[10px] opacity-60 font-mono">25:00</span>
+                            </button>
+                            <button
+                                onClick={() => startPomodoro('short')}
+                                className={`py-3 rounded-xl border flex flex-col items-center justify-center transition-all ${pomodoroType === 'short' && pomodoroActive ? 'bg-emerald-600 border-emerald-400 scale-105' : 'bg-slate-800/50 border-slate-700 hover:border-emerald-500/50'}`}
+                            >
+                                <Icons.Coffee size={18} className={pomodoroType === 'short' && pomodoroActive ? "text-white" : "text-emerald-400"} />
+                                <span className="text-[10px] font-bold mt-1 tracking-widest">BREAK</span>
+                                <span className="text-[10px] opacity-60 font-mono">5:00</span>
+                            </button>
+                            <button
+                                onClick={() => startPomodoro('long')}
+                                className={`py-3 rounded-xl border flex flex-col items-center justify-center transition-all ${pomodoroType === 'long' && pomodoroActive ? 'bg-indigo-600 border-indigo-400 scale-105' : 'bg-slate-800/50 border-slate-700 hover:border-indigo-500/50'}`}
+                            >
+                                <Icons.Moon size={18} className={pomodoroType === 'long' && pomodoroActive ? "text-white" : "text-indigo-400"} />
+                                <span className="text-[10px] font-bold mt-1 tracking-widest">REST</span>
+                                <span className="text-[10px] opacity-60 font-mono">15:00</span>
+                            </button>
+                        </div>
+
+                        {pomodoroActive && (
+                            <div className="mb-6 p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-full border-2 border-blue-500 border-t-transparent animate-spin"></div>
+                                    <div>
+                                        <div className="text-xs font-bold text-blue-400 uppercase tracking-widest">{pomodoroType} Session</div>
+                                        <div className="text-2xl font-mono font-bold">{formatTime(timeLeft)}</div>
+                                    </div>
+                                </div>
+                                <button onClick={() => setZenMode(true)} className="bg-blue-600 p-2 rounded-lg text-white hover:bg-blue-500"><Icons.Maximize size={18} /></button>
+                            </div>
+                        )}
+
+                        {isAdding && <div className="mb-4 flex gap-2 animate-in fade-in slide-in-from-top-2"><input className="flex-1 bg-transparent border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 placeholder-slate-600" placeholder="New Activity..." value={newActivity} onChange={(e) => setNewActivity(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addActivity()} /><button onClick={addActivity} className="bg-blue-600 px-3 rounded-lg text-sm font-bold">Add</button></div>}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto scrollbar-hide">
+                            {myChart.definitions.map((def, idx) => {
+                                const isActive = activeTimer === def.id; const time = data.timers[def.id] || 0;
+                                const colorClass = COLORS[def.colorIndex % COLORS.length]; const bgClass = BG_COLORS[def.colorIndex % BG_COLORS.length];
+                                const borderColor = isActive ? `border-[${HEX_COLORS[def.colorIndex]}]` : 'border-slate-700';
+                                return (
+                                    <div key={def.id} className={`relative group rounded-xl p-4 border transition-all ${isActive ? 'bg-slate-800/80 shadow-lg scale-[1.02]' : 'bg-slate-800/30'} ${borderColor}`}>
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div className={`flex items-center gap-2 font-bold ${colorClass}`}><Icons.Zap size={16} /> {def.name}</div>
+                                            <div className="flex gap-2">
+                                                {isActive && <span className={`animate-pulse w-2 h-2 rounded-full ${bgClass}`}></span>}
+                                                <button onClick={() => { setManualId(manualId === def.id ? null : def.id); setManualTime(""); }} className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-blue-400"><Icons.Pen size={14} /></button>
+                                                <button onClick={() => deleteActivity(def.id)} className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-red-400"><Icons.Trash2 size={14} /></button>
+                                            </div>
+                                        </div>
+                                        <div className="text-2xl font-mono font-bold mb-3">{formatTime(time)}</div>
+
+                                        {manualId === def.id ? (
+                                            <div className="flex gap-2 mb-2 animate-in fade-in">
+                                                <input
+                                                    autoFocus
+                                                    type="number"
+                                                    placeholder="Add Mins"
+                                                    className="w-full bg-slate-900 border border-slate-700 rounded text-xs px-2 py-1 outline-none focus:border-blue-500"
+                                                    value={manualTime}
+                                                    onChange={(e) => setManualTime(e.target.value)}
+                                                    onKeyDown={(e) => e.key === 'Enter' && handleAddManualTime()}
+                                                />
+                                                <button onClick={handleAddManualTime} className="bg-blue-600 text-white px-2 rounded text-xs font-bold"><Icons.Check size={12} /></button>
+                                            </div>
+                                        ) : (
+                                            <button onClick={() => setActiveTimer(isActive ? null : def.id)} className={`w-full py-2 rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors ${isActive ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'}`}>{isActive ? <><Icons.Pause size={14} /> PAUSE</> : <><Icons.Play size={14} /> START</>}</button>
+                                        )}
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </div>
+                    <div className="glass rounded-2xl p-6 flex flex-col justify-center animate-in" style={{ animationDelay: '0.5s' }}>
+                        <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-emerald-300">Effort Distribution</h2>
+                        <div className={`flex flex-col ${friendData ? 'gap-8' : 'gap-0'}`}>
+                            {renderDistribution(myChart, "YOU", "text-blue-400")}
+                            {friendData && <><div className="h-px bg-slate-700 w-full"></div>{renderDistribution(friendChart, friendName || "FRIEND", "text-pink-400")}</>}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const MealLog = ({ data, setData }) => {
+            const [currentDay, setCurrentDay] = useState(new Date().getDate());
+            const handleMealChange = (mealType, value) => {
+                const dayKey = `d${currentDay}`;
+                const newData = { ...data };
+                if (!newData.meals[dayKey]) newData.meals[dayKey] = { b: '', l: '', d: '' };
+                newData.meals[dayKey][mealType] = value;
+                setData(newData);
+            };
+            const getMeal = (type) => data.meals[`d${currentDay}`]?.[type] || "";
+            return (
+                <div className="glass rounded-2xl p-6 animate-in" style={{ animationDelay: '0.6s' }}>
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-xl font-bold flex items-center gap-2 text-pink-300"><Icons.Utensils size={20} /> Nutrition Log</h2>
+                        <div className="flex items-center gap-3 bg-slate-800/50 rounded-lg p-1">
+                            <button onClick={() => setCurrentDay(Math.max(1, currentDay - 1))} className="p-1 hover:bg-white/10 rounded"><Icons.ChevronLeft size={20} /></button>
+                            <span className="font-mono w-20 text-center font-bold text-sm">Day {currentDay}</span>
+                            <button onClick={() => setCurrentDay(Math.min(31, currentDay + 1))} className="p-1 hover:bg-white/10 rounded"><Icons.ChevronRight size={20} /></button>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {['Breakfast', 'Lunch', 'Dinner'].map((meal, idx) => {
+                            const key = ['b', 'l', 'd'][idx];
+                            return (
+                                <div key={meal} className="bg-slate-800/30 p-4 rounded-xl border border-slate-700 focus-within:border-pink-500/50 transition-colors">
+                                    <label className="text-xs uppercase tracking-wider text-slate-500 font-bold block mb-2">{meal}</label>
+                                    <textarea className="w-full bg-transparent text-sm resize-none outline-none h-20 placeholder-slate-600" placeholder={`Log your ${meal.toLowerCase()}...`} value={getMeal(key)} onChange={(e) => handleMealChange(key, e.target.value)}></textarea>
+                                </div>
+                            )
+                        })}
+                    </div>
+                </div>
+            )
+        }
+
+        const VisionBoard = ({ data, setData }) => {
+            const fileInputRef = useRef(null);
+            const [isEditing, setIsEditing] = useState(false);
+            const [motto, setMotto] = useState(data.motto || "Design Your Life");
+
+            // Default mountain landscape placeholder if no image
+            const bgImage = data.visionImage || "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=2000";
+
+            const handleImageUpload = (file) => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    setData(prev => ({ ...prev, visionImage: reader.result }));
+                };
+                reader.readAsDataURL(file);
+            };
+
+            const saveMotto = () => {
+                setData(prev => ({ ...prev, motto: motto }));
+                setIsEditing(false);
+            };
+
+            return (
+                <div className="relative h-64 md:h-80 rounded-3xl overflow-hidden mb-8 group animate-in">
+                    <div className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style={{ backgroundImage: `url(${bgImage})` }}></div>
+                    <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors"></div>
+
+                    <div className="absolute bottom-0 left-0 p-8 w-full bg-gradient-to-t from-black/90 to-transparent">
+                        <div className="flex justify-between items-end">
+                            <div>
+                                <h3 className="text-yellow-400 font-bold tracking-widest uppercase text-xs mb-2 flex items-center gap-2">
+                                    <Icons.Trophy size={14} /> North Star
+                                </h3>
+                                {isEditing ? (
+                                    <div className="flex gap-2">
+                                        <input className="bg-white/10 border border-white/20 rounded-lg px-3 py-1 text-2xl font-display font-bold text-white outline-none" value={motto} onChange={(e) => setMotto(e.target.value)} />
+                                        <button onClick={saveMotto} className="bg-white text-black px-4 rounded-lg font-bold">Save</button>
+                                    </div>
+                                ) : (
+                                    <h1 onClick={() => setIsEditing(true)} className="text-3xl md:text-5xl font-display font-bold text-white cursor-pointer hover:underline decoration-white/30 underline-offset-8">
+                                        "{motto}"
+                                    </h1>
+                                )}
+                            </div>
+                            <button onClick={() => fileInputRef.current.click()} className="bg-white/10 hover:bg-white/20 backdrop-blur-md p-3 rounded-xl text-white transition-all opacity-0 group-hover:opacity-100">
+                                <Icons.Palette size={20} />
+                            </button>
+                            <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e) => e.target.files[0] && handleImageUpload(e.target.files[0])} />
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const TimeCapsule = ({ data, setData }) => {
+            const [message, setMessage] = useState("");
+            const [date, setDate] = useState("");
+            const [viewingCapsule, setViewingCapsule] = useState(null);
+
+            const capsules = data.timeCapsules || [];
+            const unlockedCapsules = capsules.filter(c => new Date(c.unlockDate) <= new Date());
+            const lockedCapsules = capsules.filter(c => new Date(c.unlockDate) > new Date());
+
+            const sealCapsule = () => {
+                if (!message || !date) return;
+                const newCapsule = {
+                    id: Date.now(),
+                    message,
+                    unlockDate: date,
+                    createdAt: new Date().toISOString()
+                };
+                setData(prev => ({ ...prev, timeCapsules: [...(prev.timeCapsules || []), newCapsule] }));
+                setMessage("");
+                setDate("");
+                alert("Capsule Sealed! See you in the future.");
+            };
+
+            return (
+                <div className="glass rounded-2xl p-6 mb-8 mt-8 animate-in" style={{ animationDelay: '0.2s' }}>
+                    <h2 className="text-xl font-bold flex items-center gap-2 mb-6 text-indigo-300"><Icons.Lock size={20} /> Time Capsule</h2>
+
+                    <div className="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-4 mb-4">
+                                <h3 className="font-bold text-indigo-300 text-sm uppercase tracking-widest mb-4">Write to your future self</h3>
+                                <textarea
+                                    className="w-full bg-slate-900/50 border border-slate-700/50 rounded-lg p-3 text-sm text-slate-300 focus:border-indigo-500 outline-none resize-none h-32 mb-3"
+                                    placeholder="Dear future me, remember to..."
+                                    value={message}
+                                    onChange={(e) => setMessage(e.target.value)}
+                                ></textarea>
+                                <div className="flex gap-2">
+                                    <input
+                                        type="date"
+                                        className="bg-slate-900/50 border border-slate-700/50 rounded-lg px-3 text-sm text-slate-400 outline-none"
+                                        value={date}
+                                        onChange={(e) => setDate(e.target.value)}
+                                    />
+                                    <button onClick={sealCapsule} className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-lg text-sm transition-colors">SEAL CAPSULE</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-3">
+                            <h3 className="font-bold text-slate-400 text-xs uppercase tracking-widest">Vault</h3>
+                            {unlockedCapsules.map(c => (
+                                <div key={c.id} className="bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-lg cursor-pointer hover:bg-emerald-500/20 transition-colors" onClick={() => alert(`Message from ${new Date(c.createdAt).toLocaleDateString()}:\n\n${c.message}`)}>
+                                    <div className="flex justify-between items-center">
+                                        <div className="font-bold text-emerald-400 text-sm">Unlocked!</div>
+                                        <div className="text-[10px] text-emerald-500/70">Sealed on {new Date(c.createdAt).toLocaleDateString()}</div>
+                                    </div>
+                                </div>
+                            ))}
+                            {lockedCapsules.map(c => (
+                                <div key={c.id} className="bg-slate-800/50 border border-slate-700 p-3 rounded-lg opacity-70">
+                                    <div className="flex justify-between items-center">
+                                        <div className="font-bold text-slate-400 text-sm flex items-center gap-2"><Icons.Lock size={12} /> Locked</div>
+                                        <div className="text-[10px] text-slate-500">Opens {new Date(c.unlockDate).toLocaleDateString()}</div>
+                                    </div>
+                                </div>
+                            ))}
+                            {capsules.length === 0 && <div className="text-center text-slate-600 text-xs py-4 italic">The vault is empty.</div>}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- APPS ---
+        const HabitApp = ({ data, setData, theme, setTheme, isCloudSynced, syncKey, onOpenSync, onOpenAnalytics, insights }) => {
+            const [friendId, setFriendId] = useState("");
+            const [friendData, setFriendData] = useState(null);
+            const [authError, setAuthError] = useState(false);
+            const { db, appId } = window.firebaseApi;
+
+            // Sync Friends Logic Local to this App View
+            useEffect(() => {
+                if (!friendId || authError) { setFriendData(null); return; }
+                if (friendId === "DEMO") {
+                    setFriendData(generateDemoData());
+                    return;
+                }
+                const docRef = window.firebaseApi.doc(db, 'artifacts', appId, 'users', friendId, 'data', 'tracker');
+                const unsub = window.firebaseApi.onSnapshot(docRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        setFriendData(docSnap.data());
+                    }
+                }, (err) => alert("Friend not found or invalid ID"));
+                return () => unsub();
+            }, [friendId, authError]);
+
+            const addFriend = (newFriend) => {
+                setData(prev => {
+                    const friends = prev.friends || [];
+                    if (friends.some(f => f.id === newFriend.id)) return prev;
+                    return { ...prev, friends: [...friends, newFriend] };
+                });
+            };
+
+            const removeFriend = (id) => {
+                setData(prev => ({ ...prev, friends: (prev.friends || []).filter(f => f.id !== id) }));
+                if (friendId === id) setFriendId("");
+            };
+
+            const currentFriendName = (data.friends || []).find(f => f.id === friendId)?.name || (friendId === "DEMO" ? "Demo User" : "");
+
+            // Calculate scores for Header
+            const calculateScore = (d) => {
+                if (!d) return 0;
+                let totalPoints = 0;
+                let totalPossible = 0;
+                const activeHabits = d.habitDefinitions || [];
+                activeHabits.forEach(h => {
+                    if (d.habits[h.id]) {
+                        const points = d.habits[h.id].reduce((acc, status) => {
+                            if (status === 1) return acc + 1; // Green
+                            if (status === 2) return acc + 0.5; // Yellow
+                            return acc;
+                        }, 0);
+                        totalPoints += points;
+                        totalPossible += 31;
+                    }
+                });
+                return totalPossible === 0 ? 0 : Math.round((totalPoints / totalPossible) * 100);
+            }
+            const stats = { dailyScore: calculateScore(data) };
+            const friendStats = friendData ? { dailyScore: calculateScore(friendData) } : null;
+
+            const generatePDF = () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const moodLabels = ['Awful', 'Bad', 'Meh', 'Good', 'Rad'];
+                const date = new Date();
+                const daysInMonth = 31; // Simplified for the matrix view
+
+                doc.setFillColor(15, 23, 42);
+                doc.rect(0, 0, 210, 30, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(22);
+                doc.setFont("helvetica", "bold");
+                doc.text("Satyam Life OS", 10, 18);
+                doc.setFontSize(10);
+                doc.setFont("helvetica", "normal");
+                doc.text(`Full System Report • ${date.toLocaleDateString()}`, 10, 26);
+
+                // 1. INTEGRATED DAY-BY-DAY LOG (New Section)
+                doc.setTextColor(0, 0, 0);
+                doc.setFontSize(14);
+                doc.text("Day-by-Day Log (Current Month)", 10, 45);
+
+                const dailyRows = [];
+                for (let i = 0; i < daysInMonth; i++) {
+                    const dayNum = i + 1;
+                    // Reconstruct date string roughly for matching (assuming current month for grid)
+                    // Note: This matches the grid index to the day number
+                    const dayDate = new Date(date.getFullYear(), date.getMonth(), dayNum);
+                    const dateStr = dayDate.toISOString().split('T')[0];
+
+                    // Habits Done
+                    const habitsDone = (data.habitDefinitions || [])
+                        .filter(h => data.habits[h.id] && data.habits[h.id][i] === 1)
+                        .map(h => h.name)
+                        .join(", ");
+
+                    // Mood
+                    const moodEntry = data.moods && data.moods[dateStr];
+                    const moodStr = moodEntry?.day?.val ? moodLabels[moodEntry.day.val - 1] : "-";
+
+                    // Expenses
+                    const expenses = (data.finance || [])
+                        .filter(f => f.date.startsWith(dateStr) && f.type === 'expense')
+                        .reduce((sum, f) => sum + f.amount, 0);
+
+                    const expenseStr = expenses > 0 ? `Rs.${expenses}` : "-";
+
+                    if (habitsDone || moodStr !== "-" || expenses > 0) {
+                        dailyRows.push([
+                            `Day ${dayNum}`,
+                            habitsDone || "(None)",
+                            moodStr,
+                            expenseStr
+                        ]);
+                    }
+                }
+
+                doc.autoTable({
+                    startY: 50,
+                    head: [['Day', 'Habits Completed', 'Mood', 'Expenses']],
+                    body: dailyRows,
+                    theme: 'grid',
+                    headStyles: { fillColor: [15, 23, 42] },
+                    columnStyles: {
+                        0: { cellWidth: 20 },
+                        1: { cellWidth: 90 },
+                        2: { cellWidth: 30 },
+                        3: { cellWidth: 40 }
+                    }
+                });
+
+                let finalY = doc.lastAutoTable.finalY + 15;
+
+                // 2. HABIT SUMMARY
+                if (finalY > 250) { doc.addPage(); finalY = 20; }
+                doc.text(`Habit Consistency: ${stats.dailyScore}%`, 10, finalY);
+
+                const habitRows = (data.habitDefinitions || []).map(h => {
+                    const habitData = data.habits[h.id] || [];
+                    const doneCount = habitData.filter(x => x === 1).length;
+                    const partialCount = habitData.filter(x => x === 2).length;
+                    const missedCount = habitData.filter(x => x === 3).length;
+                    return [h.name, doneCount + " Done", partialCount + " Partial", missedCount + " Missed"];
+                });
+
+                doc.autoTable({
+                    startY: finalY + 5,
+                    head: [['Habit', 'Full Days', 'Partial Days', 'Missed Days']],
+                    body: habitRows,
+                    theme: 'grid',
+                    headStyles: { fillColor: [59, 130, 246] }
+                });
+
+                finalY = doc.lastAutoTable.finalY + 15;
+
+                // 3. FINANCE LOG (ALL)
+                if (data.finance && data.finance.length > 0) {
+                    if (finalY > 250) { doc.addPage(); finalY = 20; }
+                    doc.text("Financial Log (Complete History)", 10, finalY);
+                    // No slice() -> Shows ALL data
+                    const financeRows = data.finance.map(f => [
+                        new Date(f.date).toLocaleDateString(),
+                        f.desc,
+                        f.type.toUpperCase(),
+                        `Rs. ${f.amount.toFixed(2)}` // Using Rs. for PDF font safety
+                    ]);
+                    doc.autoTable({
+                        startY: finalY + 5,
+                        head: [['Date', 'Description', 'Type', 'Amount']],
+                        body: financeRows,
+                        theme: 'striped',
+                        headStyles: { fillColor: [245, 158, 11] }
+                    });
+                    finalY = doc.lastAutoTable.finalY + 15;
+                }
+
+                // 4. MOOD & SLEEP LOG (ALL)
+                if (data.moods && Object.keys(data.moods).length > 0) {
+                    if (finalY > 250) { doc.addPage(); finalY = 20; }
+                    doc.text("Mood & Sleep Log (Complete History)", 10, finalY);
+                    // No slice() -> Shows ALL data
+                    const moodRows = Object.entries(data.moods).sort().reverse().map(([date, m]) => [
+                        date,
+                        m.day?.val ? moodLabels[m.day.val - 1] : '-',
+                        m.night?.val ? moodLabels[m.night.val - 1] : '-',
+                        `${m.sleep?.hours || 0}h (Q: ${m.sleep?.quality || 0})`
+                    ]);
+                    doc.autoTable({
+                        startY: finalY + 5,
+                        head: [['Date', 'Day', 'Night', 'Sleep']],
+                        body: moodRows,
+                        theme: 'striped',
+                        headStyles: { fillColor: [139, 92, 246] }
+                    });
+                    finalY = doc.lastAutoTable.finalY + 15;
+                }
+
+                // 5. JOURNAL (ALL)
+                if (data.journal && Object.keys(data.journal).length > 0) {
+                    if (finalY > 250) { doc.addPage(); finalY = 20; }
+                    doc.text("Journal Entries (Complete History)", 10, finalY);
+                    // No slice() -> Shows ALL data
+                    const journalRows = Object.entries(data.journal).sort().reverse().map(([date, j]) => [
+                        date,
+                        (j.content || "").substring(0, 150) + (j.content?.length > 150 ? "..." : "")
+                    ]);
+                    doc.autoTable({
+                        startY: finalY + 5,
+                        head: [['Date', 'Entry Snippet']],
+                        body: journalRows,
+                        theme: 'grid',
+                        headStyles: { fillColor: [71, 85, 105] },
+                        columnStyles: { 1: { cellWidth: 150 } }
+                    });
+                }
+
+                doc.save("satyam_full_data.pdf");
+            };
+
+            const exportData = () => {
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = `satyam_backup_${new Date().toISOString().split('T')[0]}.json`; a.click();
+            }
+
+            const backupToEmail = () => {
+                // 1. Trigger downloads
+                generatePDF();
+                exportData();
+
+                // 2. Open Email Client
+                setTimeout(() => {
+                    const subject = encodeURIComponent(`Satyam Life OS Backup - ${new Date().toLocaleDateString()}`);
+                    const body = encodeURIComponent("Please attach the 'satyam_full_data.pdf' and 'satyam_backup.json' files that were just downloaded to this email for safekeeping.");
+                    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+                    alert("Files downloaded! Your email client has been opened. Please ATTACH the downloaded PDF and JSON files to the email draft.");
+                }, 1000);
+            };
+
+            const resetData = () => {
+                if (confirm("Are you sure? This resets EVERYTHING.")) {
+                    const newData = generateDemoData();
+                    setData(newData);
+                }
+            }
+
+            const userId = window.firebaseApi.currentUser()?.uid || "Offline";
+
+            return (
+                <div className="max-w-7xl mx-auto p-4 md:p-8 pb-20">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                        <div className="flex-1">
+                            <Header title="SATYAM · HABITS" stats={stats} friendStats={friendStats} friendName={currentFriendName} isCloudSynced={isCloudSynced} currentTheme={theme} setTheme={setTheme} onOpenSync={onOpenSync} syncKey={syncKey} />
+                        </div>
+                        <button onClick={onOpenAnalytics} className="bg-slate-800/80 hover:bg-purple-500/20 text-slate-300 hover:text-white px-5 py-3 rounded-xl border border-slate-700 hover:border-purple-500 font-bold text-xs tracking-widest flex items-center gap-2 transition-all group">
+                            <Icons.Activity size={16} className="text-purple-400 group-hover:scale-110 transition-transform" /> INTELLIGENCE
+                        </button>
+                    </div>
+
+                    <VisionBoard data={data} setData={setData} />
+
+                    <SocialPanel
+                        userId={userId}
+                        friendId={friendId}
+                        setFriendId={setFriendId}
+                        friendsList={data.friends || []}
+                        onAddFriend={addFriend}
+                        onRemoveFriend={removeFriend}
+                        authError={authError}
+                    />
+
+                    <GamificationPanel data={data} insights={insights} />
+
+                    <ConsistencyChart data={data} friendData={friendData} friendName={currentFriendName} />
+                    <CalendarHeatmap data={data} friendData={friendData} friendName={currentFriendName} />
+                    <HabitMatrix data={data} setData={setData} isCloudSynced={isCloudSynced} friendData={friendData} friendName={currentFriendName} keystone={insights?.keystone} />
+                    <TimerDashboard data={data} setData={setData} friendData={friendData} friendName={currentFriendName} />
+                    <TimeCapsule data={data} setData={setData} />
+                    <MealLog data={data} setData={setData} />
+
+                    <div className="mt-12 flex flex-wrap justify-center gap-4 opacity-80 hover:opacity-100 transition-opacity">
+                        <button onClick={generatePDF} className="text-xs font-bold font-mono border border-blue-500 bg-blue-500/10 text-blue-400 px-4 py-2 rounded-lg hover:bg-blue-500 hover:text-white flex items-center gap-2 transition-all">
+                            <Icons.Download size={14} /> DOWNLOAD FULL PDF
+                        </button>
+
+                        <button onClick={backupToEmail} className="text-xs font-bold font-mono border border-emerald-500 bg-emerald-500/10 text-emerald-400 px-4 py-2 rounded-lg hover:bg-emerald-500 hover:text-white flex items-center gap-2 transition-all">
+                            <Icons.Cloud size={14} /> BACKUP TO EMAIL
+                        </button>
+
+                        <button onClick={exportData} className="text-xs font-bold font-mono border border-slate-700 px-4 py-2 rounded-lg hover:bg-slate-800 hover:text-white transition-all flex items-center gap-2">
+                            <Icons.Download size={14} /> EXPORT DATA (JSON)
+                        </button>
+
+                        <button onClick={resetData} className="text-xs font-mono border border-red-900/50 text-red-500 px-4 py-2 rounded-lg hover:bg-red-900/20 transition-all">
+                            RESET
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- NEW WALLET APP ---
+        const WalletApp = ({ data, setData, theme, setTheme, isCloudSynced, syncKey, onOpenSync }) => {
+            const [amount, setAmount] = useState("");
+            const [desc, setDesc] = useState("");
+            const [type, setType] = useState("expense");
+
+            const addTransaction = () => {
+                // Validation: Ensure valid amount and description
+                const val = parseFloat(amount);
+                if (!amount || isNaN(val) || val <= 0 || !desc.trim()) {
+                    alert("Please enter a valid amount and description.");
+                    return;
+                }
+
+                const newTransaction = {
+                    id: Date.now(),
+                    amount: val,
+                    desc: desc.trim(),
+                    type,
+                    date: new Date().toISOString()
+                };
+
+                // Immutable Update: Create a NEW array instead of modifying the old one
+                setData(prevData => ({
+                    ...prevData,
+                    finance: [newTransaction, ...(prevData.finance || [])]
+                }));
+
+                setAmount("");
+                setDesc("");
+            };
+
+            const transactions = data.finance || [];
+            const balance = transactions.reduce((acc, curr) => curr.type === 'income' ? acc + curr.amount : acc - curr.amount, 0);
+
+            return (
+                <div className="max-w-4xl mx-auto p-4 md:p-8 pb-20">
+                    <Header title="SATYAM · WALLET" isCloudSynced={isCloudSynced} currentTheme={theme} setTheme={setTheme} onOpenSync={onOpenSync} syncKey={syncKey} />
+
+                    <div className="grid md:grid-cols-2 gap-6">
+                        {/* Balance Card */}
+                        <div className="glass p-8 rounded-2xl flex flex-col justify-between h-64 relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-500">
+                                <Icons.Wallet size={120} />
+                            </div>
+                            <div>
+                                <h3 className="text-slate-400 font-bold uppercase tracking-widest text-sm mb-2">Total Balance</h3>
+                                <div className="text-5xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">
+                                    ₹{balance.toFixed(2)}
+                                </div>
+                            </div>
+                            <div className="flex gap-4">
+                                <div className="px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-bold flex items-center gap-2">
+                                    <Icons.Plus size={14} /> Income
+                                </div>
+                                <div className="px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-bold flex items-center gap-2">
+                                    <Icons.Minus size={14} /> Expense
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Add Transaction */}
+                        <div className="glass p-6 rounded-2xl">
+                            <h3 className="text-slate-200 font-bold uppercase tracking-widest text-sm mb-6">Add Transaction</h3>
+                            <div className="flex gap-2 mb-4 bg-slate-900/50 p-1 rounded-xl">
+                                <button onClick={() => setType('expense')} className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${type === 'expense' ? 'bg-red-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>Expense</button>
+                                <button onClick={() => setType('income')} className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${type === 'income' ? 'bg-emerald-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>Income</button>
+                            </div>
+                            <div className="space-y-3">
+                                <input
+                                    type="number"
+                                    placeholder="₹0.00"
+                                    value={amount}
+                                    onChange={(e) => setAmount(e.target.value)}
+                                    className="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-slate-500 font-mono"
+                                />
+                                <input
+                                    type="text"
+                                    placeholder="Description"
+                                    value={desc}
+                                    onChange={(e) => setDesc(e.target.value)}
+                                    className="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-slate-500"
+                                />
+                                <button onClick={addTransaction} className="w-full bg-white text-black font-bold py-3 rounded-xl hover:bg-slate-200 transition-colors mt-2">
+                                    ADD TRANSACTION
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Transaction List */}
+                    <div className="mt-8 glass rounded-2xl p-6">
+                        <h3 className="text-slate-400 font-bold uppercase tracking-widest text-xs mb-4">Recent Activity</h3>
+                        <div className="space-y-2">
+                            {transactions.length === 0 ? (
+                                <div className="text-center text-slate-500 py-8 italic">No transactions recorded.</div>
+                            ) : (
+                                transactions.map(t => (
+                                    <div key={t.id} className="flex justify-between items-center p-3 rounded-xl hover:bg-white/5 transition-colors border-b border-white/5 last:border-0">
+                                        <div className="flex items-center gap-3">
+                                            <div className={`p-2 rounded-full ${t.type === 'income' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'}`}>
+                                                {t.type === 'income' ? <Icons.Plus size={14} /> : <Icons.Minus size={14} />}
+                                            </div>
+                                            <div>
+                                                <div className="font-bold text-sm text-slate-200">{t.desc}</div>
+                                                <div className="text-[10px] text-slate-500">{new Date(t.date).toLocaleDateString()}</div>
+                                            </div>
+                                        </div>
+                                        <div className={`font-mono font-bold ${t.type === 'income' ? 'text-emerald-400' : 'text-red-400'}`}>
+                                            {t.type === 'income' ? '+' : '-'}₹{t.amount.toFixed(2)}
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- MOOD APP SPECIFIC COMPONENTS ---
+        const MoodSelector = ({ label, icon, value, onChange, placeholder, context, setContext }) => {
+            const moods = [
+                { val: 1, label: 'Awful', emoji: '🤬', color: 'bg-red-500/20 border-red-500 text-red-500' },
+                { val: 2, label: 'Bad', emoji: '🙁', color: 'bg-orange-500/20 border-orange-500 text-orange-500' },
+                { val: 3, label: 'Meh', emoji: '😐', color: 'bg-yellow-500/20 border-yellow-500 text-yellow-500' },
+                { val: 4, label: 'Good', emoji: '🙂', color: 'bg-blue-500/20 border-blue-500 text-blue-500' },
+                { val: 5, label: 'Rad', emoji: '🤩', color: 'bg-purple-500/20 border-purple-500 text-purple-500' }
+            ];
+
+            return (
+                <div className="bg-slate-800/30 p-5 rounded-xl border border-slate-700/50 mb-4 transition-all">
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="p-2 bg-slate-800 rounded-lg text-purple-400">{icon}</div>
+                        <span className="font-bold text-sm tracking-wide uppercase text-slate-300">{label}</span>
+                    </div>
+                    <div className="flex justify-between gap-2 mb-4">
+                        {moods.map(m => (
+                            <button
+                                key={m.val}
+                                onClick={() => onChange(m.val)}
+                                className={`flex-1 aspect-square rounded-xl border flex items-center justify-center text-2xl transition-all hover:scale-105 ${value === m.val ? m.color + ' ring-2 ring-offset-2 ring-offset-[#000] ring-opacity-50 shadow-lg' : 'bg-slate-800 border-slate-700 opacity-60 hover:opacity-100'}`}
+                            >
+                                {m.emoji}
+                            </button>
+                        ))}
+                    </div>
+                    {value && (
+                        <div className="animate-in fade-in slide-in-from-top-2">
+                            <input
+                                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-3 text-sm focus:border-purple-500 outline-none text-white placeholder-slate-600 transition-colors"
+                                placeholder={placeholder}
+                                value={context || ''}
+                                onChange={(e) => setContext(e.target.value)}
+                            />
+                        </div>
+                    )}
+                </div>
+            )
+        };
+
+        const BreathingExercise = ({ onClose }) => {
+            const [text, setText] = useState("Inhale");
+
+            useEffect(() => {
+                const cycle = [
+                    { t: "Inhale", d: 2000 },
+                    { t: "Hold", d: 1000 },
+                    { t: "Exhale", d: 2000 }
+                ];
+                let i = 0;
+                const runCycle = () => {
+                    setText(cycle[i % 3].t);
+                    setTimeout(() => {
+                        i++;
+                        if (true) runCycle(); // Infinite loop while mounted
+                    }, cycle[i % 3].d);
+                };
+                // Simple version for now
+                const interval = setInterval(() => {
+                    setText(prev => prev === "Inhale" ? "Exhale" : "Inhale");
+                }, 4000);
+
+                return () => clearInterval(interval);
+            }, []);
+
+            return (
+                <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center animate-in fade-in">
+                    <button onClick={onClose} className="absolute top-8 right-8 text-slate-500 hover:text-white"><Icons.X size={32} /></button>
+                    <div className="text-2xl font-display font-light text-slate-300 mb-12 tracking-widest uppercase">Center Yourself</div>
+
+                    <div className="relative flex items-center justify-center">
+                        <div className="w-64 h-64 rounded-full bg-indigo-500/20 animate-breathe blur-xl absolute"></div>
+                        <div className="w-48 h-48 rounded-full border-2 border-indigo-400/50 animate-breathe flex items-center justify-center relative z-10">
+                            <span className="text-2xl font-bold text-white tracking-widest uppercase">{text}</span>
+                        </div>
+                    </div>
+
+                    <p className="mt-12 text-slate-500 text-sm">Focus on your breath. Let go of the day.</p>
+                </div>
+            );
+        };
+
+        // Helper for Sticky Headers
+        const StickyWrapper = ({ children, className = "" }) => (
+            <div className={`sticky top-20 z-40 bg-[#000000]/90 backdrop-blur-xl border-b border-white/10 pb-4 mb-6 pt-6 -mx-4 px-4 md:-mx-8 md:px-8 transition-all ${className}`}>
+                {children}
+            </div>
+        );
+
+        const MoodApp = ({ data, setData, isCloudSynced, theme, setTheme, syncKey, onOpenSync }) => {
+            const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+            const [showBreathing, setShowBreathing] = useState(false);
+
+            const currentMoodData = data.moods?.[selectedDate] || {
+                day: { val: null, reason: '' },
+                night: { val: null, reason: '' },
+                sleep: { quality: 5, hours: 7 },
+                dream: { content: '', type: 'neutral' },
+                best: '',
+                worst: ''
+            };
+
+            const updateMood = (section, field, value) => {
+                const newData = { ...data };
+                if (!newData.moods) newData.moods = {};
+                if (!newData.moods[selectedDate]) newData.moods[selectedDate] = { ...currentMoodData };
+
+                if (section === 'root') {
+                    newData.moods[selectedDate][field] = value;
+                } else {
+                    newData.moods[selectedDate][section][field] = value;
+                }
+                setData(newData);
+            };
+
+            const changeDate = (days) => {
+                const d = new Date(selectedDate);
+                d.setDate(d.getDate() + days);
+                setSelectedDate(d.toISOString().split('T')[0]);
+            };
+
+            const getMoodColor = (val) => {
+                if (!val) return 'bg-slate-800';
+                if (val === 1) return 'bg-red-500';
+                if (val === 2) return 'bg-orange-500';
+                if (val === 3) return 'bg-yellow-500';
+                if (val === 4) return 'bg-blue-500';
+                return 'bg-purple-500';
+            }
+
+            return (
+                <div className="max-w-4xl mx-auto p-4 md:p-8 pb-20">
+                    <StickyWrapper className="flex justify-between items-center">
+                        <div className="flex-1">
+                            <Header title="SATYAM · MIND" stats={null} friendStats={null} friendName="" currentTheme={theme} setTheme={setTheme} isCloudSynced={isCloudSynced} onOpenSync={onOpenSync} syncKey={syncKey} />
+                        </div>
+                        <button onClick={() => setShowBreathing(true)} className="ml-4 px-4 py-2 bg-indigo-500/20 hover:bg-indigo-500 text-indigo-300 hover:text-white rounded-xl border border-indigo-500/30 flex items-center gap-2 transition-all font-bold text-xs uppercase tracking-wider">
+                            <Icons.Activity size={16} /> Breathe
+                        </button>
+                    </StickyWrapper>
+
+                    {showBreathing && <BreathingExercise onClose={() => setShowBreathing(false)} />}
+
+                    {/* DATE NAVIGATOR */}
+                    <div className="flex justify-between items-center mb-8">
+                        <button onClick={() => changeDate(-1)} className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"><Icons.ChevronLeft /></button>
+                        <div className="text-center">
+                            <div className="text-xs text-purple-400 font-bold tracking-widest uppercase mb-1">LOGGING ENTRY FOR</div>
+                            <div className="text-xl font-bold font-display">{new Date(selectedDate).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+                        </div>
+                        <button onClick={() => changeDate(1)} className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"><Icons.ChevronRight /></button>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6">
+                        {/* LEFT COLUMN: MOODS */}
+                        <div>
+                            <MoodSelector
+                                label="Day Mood"
+                                icon={<Icons.Sun size={18} />}
+                                value={currentMoodData.day.val}
+                                onChange={(v) => updateMood('day', 'val', v)}
+                                context={currentMoodData.day.reason}
+                                setContext={(v) => updateMood('day', 'reason', v)}
+                                placeholder="Why did you feel this way? (e.g. Work went well...)"
+                            />
+
+                            <MoodSelector
+                                label="Night Mood"
+                                icon={<Icons.Moon size={18} />}
+                                value={currentMoodData.night.val}
+                                onChange={(v) => updateMood('night', 'val', v)}
+                                context={currentMoodData.night.reason}
+                                setContext={(v) => updateMood('night', 'reason', v)}
+                                placeholder="Reflecting on the day... (e.g. Relaxed, Anxious...)"
+                            />
+
+                            <div className="bg-slate-800/30 p-5 rounded-xl border border-slate-700/50 mb-4">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <div className="p-2 bg-slate-800 rounded-lg text-blue-400"><Icons.CloudRain size={18} /></div>
+                                    <span className="font-bold text-sm tracking-wide uppercase text-slate-300">Sleep & Dreams</span>
+                                </div>
+                                <div className="flex gap-4 mb-4">
+                                    <div className="flex-1">
+                                        <label className="text-[10px] uppercase font-bold text-slate-500 mb-2 block">Duration</label>
+                                        <div className="flex items-center gap-2 bg-slate-900/50 border border-slate-700 rounded-lg px-3 py-2">
+                                            <input type="number" value={currentMoodData.sleep.hours} onChange={(e) => updateMood('sleep', 'hours', e.target.value)} className="bg-transparent w-full outline-none text-white font-mono font-bold" />
+                                            <span className="text-xs text-slate-500">HRS</span>
+                                        </div>
+                                    </div>
+                                    <div className="flex-1">
+                                        <label className="text-[10px] uppercase font-bold text-slate-500 mb-2 block">Quality (1-10)</label>
+                                        <input type="range" min="1" max="10" value={currentMoodData.sleep.quality} onChange={(e) => updateMood('sleep', 'quality', e.target.value)} className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500 mt-3" />
+                                    </div>
+                                </div>
+                                <textarea
+                                    className="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-3 text-sm focus:border-blue-500 outline-none text-white placeholder-slate-600 resize-none h-24 transition-colors"
+                                    placeholder="What did you dream about?"
+                                    value={currentMoodData.dream.content}
+                                    onChange={(e) => updateMood('dream', 'content', e.target.value)}
+                                ></textarea>
+                                <div className="flex justify-end gap-2 mt-2">
+                                    <button onClick={() => updateMood('dream', 'type', 'good')} className={`p-2 rounded-lg border transition-colors ${currentMoodData.dream.type === 'good' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-500' : 'border-transparent text-slate-500 hover:bg-white/5'}`}><Icons.ThumbsUp size={16} /></button>
+                                    <button onClick={() => updateMood('dream', 'type', 'bad')} className={`p-2 rounded-lg border transition-colors ${currentMoodData.dream.type === 'bad' ? 'bg-red-500/20 border-red-500 text-red-500' : 'border-transparent text-slate-500 hover:bg-white/5'}`}><Icons.ThumbsDown size={16} /></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* RIGHT COLUMN: REFLECTIONS & HISTORY */}
+                        <div className="flex flex-col gap-6">
+                            <div className="glass rounded-xl p-6">
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-400 mb-4">Daily Stoic Reflection</h3>
+
+                                <div className="mb-4">
+                                    <label className="flex items-center gap-2 text-xs font-bold text-slate-400 mb-2"><Icons.Trophy size={14} className="text-yellow-500" /> THE BEST THING TODAY</label>
+                                    <textarea
+                                        className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 text-sm focus:border-yellow-500/50 outline-none text-white placeholder-slate-600 resize-none h-20 transition-colors"
+                                        placeholder="Small wins count..."
+                                        value={currentMoodData.best}
+                                        onChange={(e) => updateMood('root', 'best', e.target.value)}
+                                    ></textarea>
+                                </div>
+
+                                <div>
+                                    <label className="flex items-center gap-2 text-xs font-bold text-slate-400 mb-2"><Icons.Activity size={14} className="text-red-500" /> THE WORST THING TODAY</label>
+                                    <textarea
+                                        className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 text-sm focus:border-red-500/50 outline-none text-white placeholder-slate-600 resize-none h-20 transition-colors"
+                                        placeholder="What challenged you?"
+                                        value={currentMoodData.worst}
+                                        onChange={(e) => updateMood('root', 'worst', e.target.value)}
+                                    ></textarea>
+                                </div>
+                            </div>
+
+                            {/* MINI HISTORY CALENDAR */}
+                            <div className="glass rounded-xl p-6 flex-1">
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-purple-400 mb-4">Emotional Pattern</h3>
+                                <div className="grid grid-cols-7 gap-2">
+                                    {Array.from({ length: 28 }).map((_, i) => {
+                                        const d = new Date();
+                                        d.setDate(d.getDate() - (27 - i));
+                                        const dStr = d.toISOString().split('T')[0];
+                                        const entry = data.moods?.[dStr];
+                                        const dayColor = getMoodColor(entry?.day?.val);
+
+                                        return (
+                                            <div
+                                                key={i}
+                                                onClick={() => setSelectedDate(dStr)}
+                                                className={`aspect-square rounded-md cursor-pointer transition-all hover:scale-110 relative group ${dayColor} ${selectedDate === dStr ? 'ring-2 ring-white' : 'opacity-40 hover:opacity-100'}`}
+                                            >
+                                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block whitespace-nowrap bg-black text-white text-[10px] px-2 py-1 rounded pointer-events-none z-50">
+                                                    {d.getDate()} {d.toLocaleString('default', { month: 'short' })}
+                                                </div>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )
+        }
+
+        // --- JOURNAL APP COMPONENTS ---
+        const T9LockScreen = ({ onUnlock, name, setName }) => {
+            const [pin, setPin] = useState("");
+            const [error, setError] = useState(false);
+            const [isSettingName, setIsSettingName] = useState(false);
+            const [tempName, setTempName] = useState(name);
+
+            // T9 Mapping Logic
+            const getT9Code = (str) => {
+                const map = {
+                    a: 2, b: 2, c: 2, d: 3, e: 3, f: 3, g: 4, h: 4, i: 4, j: 5, k: 5, l: 5, m: 6, n: 6, o: 6,
+                    p: 7, q: 7, r: 7, s: 7, t: 8, u: 8, v: 8, w: 9, x: 9, y: 9, z: 9
+                };
+                return str.toLowerCase().split('').map(c => map[c] || '').join('');
+            };
+
+            const targetCode = useMemo(() => getT9Code(name), [name]);
+
+            const handleNumClick = (num) => {
+                if (pin.length < 6) {
+                    const newPin = pin + num;
+                    setPin(newPin);
+                    setError(false);
+                }
+            };
+
+            const handleBackspace = () => setPin(pin.slice(0, -1));
+
+            const checkPin = () => {
+                if (pin === targetCode) {
+                    onUnlock();
+                } else {
+                    setError(true);
+                    setPin("");
+                    setTimeout(() => setError(false), 500);
+                }
+            };
+
+            const handleSaveName = () => {
+                if (tempName.trim().length > 0) {
+                    setName(tempName);
+                    setIsSettingName(false);
+                    setPin("");
+                }
+            }
+
+            return (
+                <div className="bg-slate-900 rounded-xl p-8 border border-slate-800 flex flex-col items-center justify-center relative overflow-hidden h-full w-full">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-pink-500 to-transparent opacity-50"></div>
+
+                    {isSettingName ? (
+                        <div className="w-full max-w-xs animate-in fade-in">
+                            <h3 className="text-pink-400 font-bold text-center mb-4 uppercase tracking-widest text-xs">Set Security Identity</h3>
+                            <input
+                                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-center text-white mb-4 outline-none focus:border-pink-500 uppercase font-display font-bold tracking-widest"
+                                placeholder="ENTER NAME"
+                                value={tempName}
+                                onChange={(e) => setTempName(e.target.value.toUpperCase())}
+                            />
+                            <div className="text-[10px] text-slate-500 text-center mb-6">
+                                Your PIN will be generated from this name using the T9 keypad pattern.
+                            </div>
+                            <button onClick={handleSaveName} className="w-full bg-pink-600 hover:bg-pink-500 text-white font-bold py-3 rounded-lg transition-colors">
+                                SAVE IDENTITY
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="mb-4 text-center">
+                                <div className="w-12 h-12 bg-pink-500/10 rounded-full flex items-center justify-center mx-auto mb-3 text-pink-500"><Icons.Lock size={20} /></div>
+                                <h3 className="text-white font-bold tracking-widest text-sm">SECURE ARCHIVE</h3>
+                                <p className="text-[10px] text-slate-500 mt-1 uppercase">Identity: <span className="text-pink-400 font-bold">{name}</span></p>
+                            </div>
+
+                            <div className="flex justify-center gap-2 mb-6">
+                                {[...Array(targetCode.length)].map((_, i) => (
+                                    <div key={i} className={`w-3 h-3 rounded-full transition-all ${i < pin.length ? (error ? 'bg-red-500' : 'bg-pink-500') : 'bg-slate-800'}`}></div>
+                                ))}
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-3 mb-6">
+                                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
+                                    <button
+                                        key={num}
+                                        onClick={() => handleNumClick(num)}
+                                        className="w-14 h-14 rounded-full bg-slate-800/50 hover:bg-slate-700/50 border border-slate-700 text-lg font-bold text-white flex flex-col items-center justify-center transition-all active:scale-95"
+                                    >
+                                        {num}
+                                        <span className="text-[7px] font-normal text-slate-500 tracking-widest">
+                                            {num === 2 ? "ABC" : num === 3 ? "DEF" : num === 4 ? "GHI" : num === 5 ? "JKL" : num === 6 ? "MNO" : num === 7 ? "PQRS" : num === 8 ? "TUV" : num === 9 ? "WXYZ" : ""}
+                                        </span>
+                                    </button>
+                                ))}
+                                <button onClick={() => setIsSettingName(true)} className="w-14 h-14 rounded-full flex items-center justify-center text-slate-500 text-[9px] font-bold hover:text-white">SETUP</button>
+                                <button onClick={() => handleNumClick(0)} className="w-14 h-14 rounded-full bg-slate-800/50 hover:bg-slate-700/50 border border-slate-700 text-lg font-bold text-white flex flex-col items-center justify-center">0</button>
+                                <button onClick={handleBackspace} className="w-14 h-14 rounded-full flex items-center justify-center text-slate-500 hover:text-white"><Icons.Minus size={20} /></button>
+                            </div>
+
+                            <button onClick={checkPin} className="w-full bg-pink-600/20 hover:bg-pink-600 text-pink-500 hover:text-white border border-pink-500/50 rounded-lg py-3 font-bold text-sm tracking-widest transition-all">
+                                UNLOCK
+                            </button>
+                        </>
+                    )}
+                </div>
+            )
+        };
+
+        // --- JOURNAL COMPONENT (Local Text Log) ---
+        const JournalApp = ({ data, setData }) => {
+            const [currentEntry, setCurrentEntry] = useState({ content: '', attachments: [] });
+
+            useEffect(() => {
+                // Load today's entry if exists
+                const dateStr = new Date().toISOString().split('T')[0];
+                if (data.journal && data.journal[dateStr]) {
+                    setCurrentEntry(data.journal[dateStr]);
+                }
+            }, [data]);
+
+            const updateEntry = (field, val) => {
+                setCurrentEntry(prev => ({ ...prev, [field]: val }));
+            };
+
+            const saveToday = () => {
+                const dateStr = new Date().toISOString().split('T')[0];
+                const newData = { ...data };
+                if (!newData.journal) newData.journal = {};
+                newData.journal[dateStr] = { ...currentEntry };
+                setData(newData);
+                alert("Journal Entry Saved!");
+            };
+
+
+            return (
+                <div className="max-w-2xl mx-auto p-4 pb-20 animate-in">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-bold font-display text-pink-300 flex items-center gap-2">
+                            <Icons.BookOpen size={24} /> Daily Archives
+                        </h2>
+                    </div>
+
+                    <div className="glass rounded-2xl p-6 min-h-[400px] flex flex-col items-center justify-start border border-white/5 bg-slate-900/30 relative">
+                        <div className="w-full flex-1 relative group">
+                            <textarea
+                                className="w-full h-[350px] bg-transparent text-slate-300 p-4 outline-none resize-none font-mono text-sm leading-relaxed placeholder-slate-700"
+                                placeholder="Log your thoughts here... (Markdown supported)"
+                                value={currentEntry.content || ''}
+                                onChange={(e) => updateEntry('content', e.target.value)}
+                            ></textarea>
+                            <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity text-[10px] text-slate-600 font-mono">
+                                {currentEntry.content ? currentEntry.content.length : 0} chars
+                            </div>
+                        </div>
+
+                        <div className="w-full border-t border-slate-800 pt-4 flex justify-end">
+                            <button onClick={saveToday} className="flex items-center gap-2 px-6 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded-lg text-xs font-bold tracking-widest transition-all">
+                                <Icons.Check size={14} /> SAVE ENTRY
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )
+        };
+
+        // --- ANALYTICS INTELLIGENCE ENGINE ---
+        // --- ANALYTICS INTELLIGENCE ENGINE ---
+        const calculateInsights = (data) => {
+            if (!data) return { cli: { val: 0, status: "Calibrating", color: "text-slate-500" }, bestDay: "Scanning...", keystone: null, insights: [], dailyStats: [], dowStats: [], sleepImpact: 0 };
+            const today = new Date();
+            const currentDayNum = today.getDate();
+
+            // ANALYZE MONTH-TO-DATE (Day 1 to Today)
+            // This ensures we match the visible grid and don't read "future" empty slots or "past month" slots (which aren't stored in the array)
+            const analysisDays = Array.from({ length: currentDayNum }, (_, i) => {
+                const d = new Date(today.getFullYear(), today.getMonth(), i + 1);
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                const dateStr = `${year}-${month}-${day}`;
+                return { dateStr, dayIndex: i, dayOfWeek: d.getDay() }; // i is 0 for Day 1
+            });
+
+            // 1. DATA PREPARATION (Month-to-Date)
+            const dailyStats = analysisDays.map(dayInfo => {
+                const idx = dayInfo.dayIndex;
+                const habitEntries = data.habits ? Object.values(data.habits).map(h => (h && h[idx] !== undefined) ? h[idx] : 0).filter(x => x !== undefined) : [];
+                const totalHabits = data.habits ? Object.keys(data.habits).length : 0;
+                const completed = habitEntries.filter(s => s === 1 || s === 3).length; // Check for 1 (Done) or 3 (if used)
+                const rate = totalHabits > 0 ? completed / totalHabits : 0;
+
+                const moodEntry = data.moods?.[dayInfo.dateStr]; // Moods ARE stored by date string
+                const dayMood = moodEntry?.day?.val || 0;
+                const sleepQual = moodEntry?.sleep?.quality || 0;
+                const sleepHrs = moodEntry?.sleep?.hours || 0;
+
+                return {
+                    date: dayInfo.dateStr,
+                    rate,
+                    dayMood,
+                    sleepQual,
+                    sleepHrs,
+                    completed,
+                    totalHabits,
+                    idx, // Store index for keystone lookup
+                    dayOfWeek: dayInfo.dayOfWeek
+                };
+            });
+
+            // 2. PATTERNS (Day of Week)
+            const dowStats = [0, 1, 2, 3, 4, 5, 6].map(day => {
+                const dayStats = dailyStats.filter(s => s.dayOfWeek === day);
+                const avgRate = dayStats.reduce((a, b) => a + b.rate, 0) / (dayStats.length || 1);
+                return { day, avgRate };
+            });
+            // Find max avgRate
+            let bestDayIndex = 0;
+            let maxRate = -1;
+            dowStats.forEach((d, i) => {
+                if (d.avgRate > maxRate) {
+                    maxRate = d.avgRate;
+                    bestDayIndex = i;
+                }
+            });
+
+            const bestDayName = maxRate > 0
+                ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][bestDayIndex]
+                : "Scanning...";
+
+            // 3. CORRELATIONS & STOICISM
+            const highSleepDays = dailyStats.filter(d => d.sleepQual >= 7);
+            const lowSleepDays = dailyStats.filter(d => d.sleepQual > 0 && d.sleepQual < 6);
+            const highSleepRate = highSleepDays.reduce((a, b) => a + b.rate, 0) / (highSleepDays.length || 1);
+            const lowSleepRate = lowSleepDays.reduce((a, b) => a + b.rate, 0) / (lowSleepDays.length || 1);
+            const sleepImpact = (highSleepRate - lowSleepRate) * 100; // Percentage difference
+
+            const goodMoodDays = dailyStats.filter(d => d.dayMood >= 4);
+            const badMoodDays = dailyStats.filter(d => d.dayMood > 0 && d.dayMood <= 2);
+            const goodMoodRate = goodMoodDays.reduce((a, b) => a + b.rate, 0) / (goodMoodDays.length || 1);
+            const badMoodRate = badMoodDays.reduce((a, b) => a + b.rate, 0) / (badMoodDays.length || 1);
+            const moodImpact = (goodMoodRate - badMoodRate) * 100;
+
+            const isStoic = Math.abs(moodImpact) < 10; // Less than 10% variance due to mood
+
+            // 4. COGNITIVE LOAD INDEX (CLI)
+            const todayStat = dailyStats[dailyStats.length - 1];
+            // Formula: ((10 - Sleep) * 1.5) + (Unfinished * 3) + (MoodInverse * 2)
+            const sleepStrain = (10 - (todayStat.sleepQual || 7)) * 1.5;
+            const habitStrain = (todayStat.totalHabits - todayStat.completed) * 2.5; // Increased weight
+            const moodStrain = (6 - (todayStat.dayMood || 3)) * 2;
+            const cliffLoad = Math.max(0, Math.min(100, sleepStrain + habitStrain + moodStrain)); // Cap at 100
+
+            let loadStatus = "Optimal Flow";
+            let loadColor = "text-emerald-400";
+            if (cliffLoad > 25) { loadStatus = "Moderate Load"; loadColor = "text-yellow-400"; }
+            if (cliffLoad > 45) { loadStatus = "High Cognitive Load"; loadColor = "text-orange-400"; }
+            if (cliffLoad > 60) { loadStatus = "System Overload"; loadColor = "text-red-500 animate-pulse"; }
+
+            // 5. KEYSTONE HABIT
+            let keystone = { name: "Analyzing...", correlation: 0 };
+            if (data.habits && Array.isArray(data.habitDefinitions)) {
+                let maxCorr = -1;
+
+                Object.keys(data.habits).forEach(habitId => {
+                    // Get this habit's completion array (0 or 1) for the last 30 days
+                    // We match the dailyStats indices
+                    const completions = dailyStats.map(stat => {
+                        const val = data.habits[habitId][stat.idx];
+                        return (val === 1 || val === 3) ? 1 : 0;
+                    });
+
+                    // Calculate Correlation with Daily Rate
+                    // Simple Pearson-like approximation: do high habit days have high overall rates?
+                    // We'll compare avg rate on Done days vs avg rate on Not Done days
+                    const doneDays = dailyStats.filter((_, i) => completions[i] === 1);
+                    const notDoneDays = dailyStats.filter((_, i) => completions[i] === 0);
+
+                    if (doneDays.length >= 1 && notDoneDays.length >= 1) {
+                        const avgRateDone = doneDays.reduce((a, b) => a + b.rate, 0) / doneDays.length;
+                        const avgRateNot = notDoneDays.reduce((a, b) => a + b.rate, 0) / notDoneDays.length;
+                        const impact = avgRateDone - avgRateNot;
+
+                        if (impact > maxCorr) {
+                            maxCorr = impact;
+                            const def = data.habitDefinitions.find(h => h.id === habitId);
+                            keystone = {
+                                id: habitId,
+                                name: def ? def.name : habitId,
+                                correlation: Math.round(impact * 100)
+                            };
+                        }
+                    }
+                });
+            }
+
+            // 6. GENERATE INSIGHT CARDS
+            const insights = [];
+
+            // CLI Insight
+            insights.push({
+                type: 'cli',
+                title: loadStatus,
+                value: Math.round(cliffLoad),
+                text: `Current mental strain is ${Math.round(cliffLoad)}/100. ${cliffLoad > 40 ? "Prioritize rest." : "Ready for deep work."}`,
+                color: loadColor
+            });
+
+            // Keystone Insight
+            if (keystone.correlation > 15) {
+                insights.push({
+                    type: 'keystone',
+                    title: "Keystone Habit",
+                    value: keystone.name,
+                    text: `When you do ${keystone.name}, your day is ${keystone.correlation}% more productive.`,
+                    color: "text-purple-400"
+                });
+            }
+
+            // Correlation Insight
+            if (sleepImpact > 15) {
+                insights.push({
+                    type: 'sleep',
+                    title: "Sleep Sensitivity",
+                    value: `+${Math.round(sleepImpact)}%`,
+                    text: "High sensitivity. Quality sleep drastically boosts your output.",
+                    color: "text-indigo-400"
+                });
+            } else if (Math.abs(moodImpact) > 20) {
+                insights.push({
+                    type: 'mood',
+                    title: "Mood Dependent",
+                    value: `-${Math.round(Math.abs(moodImpact))}%`,
+                    text: "Your productivity takes a hit on bad mood days. Try stoic journaling.",
+                    color: "text-pink-400"
+                });
+            } else {
+                insights.push({
+                    type: 'stoic',
+                    title: "Stoic Mindset",
+                    value: "Detected",
+                    text: "Your performance is resilient regardless of mood. Excellent discipline.",
+                    color: "text-cyan-400"
+                });
+            }
+
+            return {
+                dailyStats,
+                dowStats,
+                bestDay: bestDayName,
+                insights,
+                keystone,
+                isStoic,
+                sleepImpact,
+                cli: { val: Math.round(cliffLoad), status: loadStatus, color: loadColor }
+            };
+        };
+
+        // --- VISUALIZATION COMPONENTS ---
+        const TrendChart = ({ stats }) => {
+            const width = 100;
+            const height = 40;
+            if (!stats || stats.length === 0) return null;
+
+            // Normalize data for chart (30 days)
+            // mood: 1-5 -> 0-100
+            // sleepQual: 1-10 -> 0-100
+            // rate: 0-1 -> 0-100
+            const points = stats.map((s, i) => {
+                const x = stats.length > 1 ? (i / (stats.length - 1)) * width : width / 2;
+                const yRate = height - (s.rate * height);
+                const yMood = height - ((s.dayMood / 5) * height);
+                const ySleep = height - ((s.sleepQual / 10) * height);
+                return { x, yRate, yMood, ySleep, date: s.date };
+            });
+
+            const makePath = (key) => {
+                let d = `M ${points[0].x},${points[0][key]}`;
+                for (let i = 1; i < points.length; i++) {
+                    d += ` L ${points[i].x},${points[i][key]}`;
+                }
+                return d;
+            };
+
+            return (
+                <div className="glass p-6 rounded-xl animate-in fade-in">
+                    <div className="flex justify-between items-center mb-6">
+                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">30-Day Resonance</h3>
+                        <div className="flex gap-4 text-[10px] font-bold">
+                            <span className="flex items-center gap-1 text-blue-400"><div className="w-2 h-2 rounded-full bg-blue-400"></div>Consistency</span>
+                            <span className="flex items-center gap-1 text-pink-400"><div className="w-2 h-2 rounded-full bg-pink-400"></div>Mood</span>
+                            <span className="flex items-center gap-1 text-indigo-400"><div className="w-2 h-2 rounded-full bg-indigo-400"></div>Sleep</span>
+                        </div>
+                    </div>
+                    <div className="relative h-32 w-full">
+                        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="w-full h-full overflow-visible">
+                            {/* Grid Lines for Weeks */}
+                            {points.map((p, i) => {
+                                const d = new Date(p.date);
+                                // Show marker on Mondays (Day 1)
+                                if (d.getDay() === 1) {
+                                    return (
+                                        <g key={i}>
+                                            <line x1={p.x} y1={0} x2={p.x} y2={height} stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+                                            <text x={p.x} y={height + 6} fill="gray" fontSize="3" textAnchor="middle" fontFamily="monospace">{d.getDate()}</text>
+                                            <text x={p.x} y={height + 10} fill="gray" fontSize="2" textAnchor="middle" fontFamily="monospace">MON</text>
+                                        </g>
+                                    )
+                                }
+                                return null;
+                            })}
+
+                            {/* Mood Line */}
+                            <path d={makePath('yMood')} fill="none" stroke="#f472b6" strokeWidth="0.5" strokeOpacity="0.5" vectorEffect="non-scaling-stroke" />
+                            {/* Sleep Line */}
+                            <path d={makePath('ySleep')} fill="none" stroke="#818cf8" strokeWidth="0.5" strokeDasharray="1 1" strokeOpacity="0.5" vectorEffect="non-scaling-stroke" />
+                            {/* Habit Line (Main) */}
+                            <path d={makePath('yRate')} fill="none" stroke="#3b82f6" strokeWidth="1" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                        </svg>
+                        {/* X-Axis Labels (Start/End) */}
+                        <div className="absolute -bottom-4 left-0 text-[10px] text-slate-600 font-mono">{new Date(stats[0].date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>
+                        <div className="absolute -bottom-4 right-0 text-[10px] text-slate-600 font-mono">Today</div>
+                    </div>
+                </div>
+            );
+        };
+
+        const DayOfWeekChart = ({ dowStats }) => {
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const maxVal = Math.max(...dowStats.map(d => d.rate)) || 1;
+
+            return (
+                <div className="glass p-6 rounded-xl animate-in fade-in" style={{ animationDelay: '0.1s' }}>
+                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">Weekly Intensity</h3>
+                    <div className="flex justify-between items-end h-32 gap-2">
+                        {dowStats.map((d, i) => {
+                            const heightPct = (d.rate / maxVal) * 100;
+                            const isMax = d.rate === maxVal && maxVal > 0;
+                            return (
+                                <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
+                                    <div className="w-full bg-slate-800/50 rounded-t-lg relative overflow-hidden transition-all duration-500 group-hover:bg-slate-800" style={{ height: `${Math.max(10, heightPct)}%` }}>
+                                        {isMax && <div className="absolute inset-0 bg-blue-500/20 animate-pulse"></div>}
+                                        <div className={`absolute bottom-0 w-full bg-blue-500 transition-all duration-1000 ${isMax ? 'opacity-100' : 'opacity-40'}`} style={{ height: '4px' }}></div>
+                                    </div>
+                                    <span className={`text-[10px] font-bold font-mono ${isMax ? 'text-blue-400' : 'text-slate-600'}`}>{days[d.day]}</span>
+                                </div>
+                            )
+                        })}
+                    </div>
+                </div>
+            )
+        };
+
+        const AnalyticsDashboard = ({ data, theme }) => {
+            const insights = useMemo(() => calculateInsights(data), [data]);
+
+            return (
+                <div className="max-w-4xl mx-auto p-4 md:p-8 animate-in fade-in pb-20">
+                    <header className="mb-8">
+                        <h1 className="text-3xl font-bold font-display tracking-tight text-slate-100">
+                            Intelligence <span className="text-purple-500">Layer</span>
+                        </h1>
+                        <p className="text-slate-500 text-sm mt-1 uppercase tracking-widest">Behavioral Analytics Engine</p>
+                    </header>
+
+                    {/* COGNITIVE LOAD INDEX */}
+                    <div className="mb-8 p-1 rounded-2xl bg-gradient-to-r from-slate-800 to-slate-900 border border-slate-700/50">
+                        <div className="bg-black/80 rounded-xl p-6 relative overflow-hidden">
+                            <div className="absolute top-0 right-0 p-8 opacity-10 text-white"><Icons.Activity size={120} /></div>
+                            <div className="relative z-10">
+                                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Cognitive Load Index (CLI)</h3>
+                                <div className={`text-4xl font-bold ${insights.cli.color} mb-2`}>{insights.cli.status}</div>
+                                <p className="text-slate-400 text-sm max-w-md">
+                                    Current calculated mental strain based on sleep quality, mood volatility, and habit backlog.
+                                    {insights.cli.val > 20 ? " Consider reducing scope today." : " System nominal. Push for growth."}
+                                </p>
+
+                                <div className="mt-6 h-2 bg-slate-800 rounded-full overflow-hidden w-full max-w-sm">
+                                    <div className={`h-full ${insights.cli.color.replace('text', 'bg')}`} style={{ width: `${Math.min(100, insights.cli.val)}%` }}></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-4">
+                        {/* KEYSTONE HABIT */}
+                        <div className="glass p-6 rounded-xl border-l-4 border-l-emerald-500">
+                            <div className="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-1">Keystone Habit Identified</h3>
+                                    <div className="text-xl font-bold text-white mb-1">{insights.keystone ? insights.keystone.name : "Scanning..."}</div>
+                                </div>
+                                <Icons.Zap size={20} className="text-emerald-500" />
+                            </div>
+                            <p className="text-xs text-slate-400 leading-relaxed">
+                                This behavior has the highest correlation with your successful days.
+                                {insights.keystone && ` When you complete this, you are ${insights.keystone.correlation}% more likely to finish everything else.`}
+                            </p>
+                        </div>
+
+                        {/* BEHAVIORAL PATTERN */}
+                        <div className="glass p-6 rounded-xl border-l-4 border-l-blue-500">
+                            <div className="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-1">Peak Performance Window</h3>
+                                    <div className="text-xl font-bold text-white mb-1">{insights.bestDay}s</div>
+                                </div>
+                                <Icons.TrendingUp size={20} className="text-blue-500" />
+                            </div>
+                            <p className="text-xs text-slate-400 leading-relaxed">
+                                Historical data indicates this is your strongest day. Structure your hardest tasks here.
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* NEW: VISUALIZATION LAYER */}
+                    <div className="mt-8 mb-8 space-y-6">
+                        <TrendChart stats={insights.dailyStats} />
+                        <DayOfWeekChart dowStats={insights.dowStats} />
+                    </div>
+
+                    {/* INSIGHT CARDS */}
+                    <div className="mt-4 grid gap-4">
+                        {insights.insights.map((insight, i) => (
+                            <div key={i} className="glass p-5 rounded-xl flex items-center gap-4">
+                                <div className={`p-3 rounded-full bg-slate-800 ${insight.color || 'text-slate-400'}`}>
+                                    {insight.type === 'sleep' ? <Icons.Moon size={20} /> :
+                                        insight.type === 'mood' ? <Icons.Heart size={20} /> :
+                                            insight.type === 'stoic' ? <Icons.Shield size={20} /> :
+                                                insight.type === 'keystone' ? <Icons.Zap size={20} /> :
+                                                    <Icons.Activity size={20} />}
+                                </div>
+                                <div>
+                                    <div className="text-sm text-slate-200 font-medium">{insight.text}</div>
+                                </div>
+                            </div>
+                        ))}
+                        {insights.insights.length === 0 && (
+                            <div className="text-center p-8 text-slate-600 text-sm">
+                                Gathering more data for deep correlations...
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const MainController = () => {
+            // --- 1. CHANGED: Load from LocalStorage on startup ---
+            const [data, setData] = useState(() => {
+                try {
+                    const localData = localStorage.getItem('satyam_life_data');
+                    if (localData) {
+                        return JSON.parse(localData);
+                    }
+                } catch (e) {
+                    console.error("Error loading local data:", e);
+                }
+                return generateDemoData();
+            });
+
+            // Unify appMode into global data for cross-device sync
+            const appMode = data.appMode || 'habit';
+            const setAppMode = (mode) => setData(prev => ({ ...prev, appMode: mode }));
+            const [user, setUser] = useState(null);
+
+            const [isCloudSynced, setIsCloudSynced] = useState(false);
+            const [dataLoaded, setDataLoaded] = useState(false);
+
+            // TRACK LATEST DATA FOR SYNC (Prevents stale closures in onSnapshot)
+            const dataRef = useRef(data);
+            useEffect(() => {
+                dataRef.current = data;
+            }, [data]);
+
+            useEffect(() => {
+                const handleSwitch = (e) => setAppMode(e.detail);
+                window.addEventListener('switch-app-mode', handleSwitch);
+                return () => window.removeEventListener('switch-app-mode', handleSwitch);
+            }, []);
+
+            // --- 2. CHANGED: Save to LocalStorage whenever data changes ---
+            useEffect(() => {
+                localStorage.setItem('satyam_life_data', JSON.stringify(data));
+            }, [data]);
+
+            // 4. Firebase Auth Listener
+            useEffect(() => {
+                const unsub = window.firebaseApi.onAuthStateChanged(setUser);
+                return unsub;
+            }, []);
+
+            // 5. Data Sync (Hybrid Approach: Local First, then Cloud)
+            useEffect(() => {
+                if (!user) {
+                    setDataLoaded(false);
+                    return;
+                }
+                const { db, appId } = window.firebaseApi;
+                const docRef = window.firebaseApi.doc(db, 'artifacts', appId, 'users', user.uid, 'data', 'tracker');
+
+                const unsub = window.firebaseApi.onSnapshot(docRef, (docSnap) => {
+                    // Ignore snapshots triggered by local writes while we are actively editing
+                    if (docSnap.metadata.hasPendingWrites) return;
+
+                    if (docSnap.exists()) {
+                        const cloudData = docSnap.data();
+
+                        // Only update if cloud is different to avoid unnecessary re-renders
+                        if (!dataLoaded || JSON.stringify(cloudData) !== JSON.stringify(dataRef.current)) {
+                            console.log("Cloud Data Synced: Replacing local state.");
+                            setData(cloudData);
+                        }
+                        setIsCloudSynced(true);
+                    } else if (!dataLoaded) {
+                        // New user in cloud? Create their doc using current Local Data
+                        console.log("New User: Creating initial cloud record.");
+                        window.firebaseApi.setDoc(docRef, dataRef.current, { merge: true });
+                    }
+                    setDataLoaded(true);
+                }, (err) => {
+                    console.log("Cloud Sync paused (using Local Storage only)");
+                    setIsCloudSynced(false);
+                    setDataLoaded(true); // Don't block local use if offline
+                });
+                return () => unsub();
+            }, [user]);
+
+            // 6. Auto-Save to Cloud on Change (Wait for initial load)
+            useEffect(() => {
+                if (!user || !dataLoaded) return;
+
+                // CRITICAL: Debounce could be added here, but the JSON check in snapshot
+                // and hasPendingWrites already provide basic protection.
+
+                const { db, appId } = window.firebaseApi;
+                const docRef = window.firebaseApi.doc(db, 'artifacts', appId, 'users', user.uid, 'data', 'tracker');
+
+                try {
+                    window.firebaseApi.setDoc(docRef, data, { merge: true })
+                        .then(() => setIsCloudSynced(true))
+                        .catch(() => setIsCloudSynced(false));
+                } catch (e) {
+                    setIsCloudSynced(false);
+                }
+            }, [data, user, dataLoaded]);
+
+            const insights = useMemo(() => calculateInsights(data), [data]);
+
+            return (
+                <div className="min-h-screen font-sans transition-colors duration-500 bg-black text-[#f8fafc]">
+                    <style>{` .glass { background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.08); } `}</style>
+
+                    {appMode === 'habit' ? (
+                        <HabitApp data={data} setData={setData} isCloudSynced={isCloudSynced} syncKey="" onOpenSync={() => { }} onOpenAnalytics={() => setAppMode('analytics')} insights={insights} />
+                    ) : appMode === 'finance' ? (
+                        <WalletApp data={data} setData={setData} isCloudSynced={isCloudSynced} syncKey="" onOpenSync={() => { }} />
+                    ) : appMode === 'mood' ? (
+                        <MoodApp data={data} setData={setData} isCloudSynced={isCloudSynced} syncKey="" onOpenSync={() => { }} />
+                    ) : appMode === 'analytics' ? (
+                        <AnalyticsDashboard data={data} />
+                    ) : (
+                        <JournalApp data={data} setData={setData} isCloudSynced={isCloudSynced} syncKey="" onOpenSync={() => { }} />
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<MainController />);
+    </script>
+</body>
+
+</html>
